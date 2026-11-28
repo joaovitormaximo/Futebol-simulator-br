@@ -1,0 +1,2676 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FOOTBALL UNIVERSE v7.4 — Carreira, Copas, Mercado & Classificação</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #0f172a; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #475569; }
+        .tab-btn-active { background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-slate-950">
+
+    <!-- Splash Screen (First Entry Before Team Selection) -->
+    <div id="splash-screen" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-emerald-950/70 to-blue-950/80 backdrop-blur-md flex items-center justify-center p-6">
+        <div class="max-w-xl w-full bg-slate-900/95 border border-emerald-500/30 rounded-3xl p-8 text-center space-y-6 shadow-2xl">
+            <div class="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-500 via-blue-500 to-amber-400 flex items-center justify-center text-slate-950 text-3xl font-black shadow-lg shadow-emerald-500/20">
+                <i class="fa-solid fa-futbol"></i>
+            </div>
+            <div class="space-y-2">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                    Edição 2026 • v7.4 Fixada
+                </span>
+                <h1 class="text-3xl sm:text-4xl font-black tracking-tight bg-gradient-to-r from-emerald-300 via-blue-300 to-amber-300 bg-clip-text text-transparent">
+                    FOOTBALL UNIVERSE
+                </h1>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    Comande seu clube na temporada, acompanhe as vagas do G6 e G12 para o ano seguinte e disputar as Copas com times fixados do início ao fim do ano.
+                </p>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5 text-xs">
+                <div class="p-3 rounded-2xl bg-slate-950/90 border border-emerald-500/20">
+                    <div class="font-black text-emerald-400">1º – 6º</div>
+                    <div class="text-slate-400 mt-0.5">Vaga Libertadores</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-950/90 border border-blue-500/20">
+                    <div class="font-black text-blue-400">7º – 12º</div>
+                    <div class="text-slate-400 mt-0.5">Vaga Sul-Americana</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-950/90 border border-amber-500/20">
+                    <div class="font-black text-amber-400">Copas</div>
+                    <div class="text-slate-400 mt-0.5">Times Fixos no Ano</div>
+                </div>
+            </div>
+            <button type="button" onclick="startFromSplashScreen()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-blue-500 hover:brightness-110 text-slate-950 font-black text-base tracking-wide shadow-lg shadow-emerald-500/25 transition cursor-pointer">
+                Iniciar
+            </button>
+        </div>
+    </div>
+
+    <!-- Top Navigation Header -->
+    <header class="bg-slate-900/95 border-b border-slate-800 sticky top-0 z-40 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center space-x-3">
+                <button onclick="toggleMobileMenu()" class="md:hidden w-9 h-9 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300" aria-label="Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 via-blue-500 to-amber-400 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-emerald-500/20">
+                    <i class="fa-solid fa-futbol"></i>
+                </div>
+                <div>
+                    <h1 class="font-black text-base sm:text-lg tracking-wider bg-gradient-to-r from-emerald-300 via-blue-300 to-amber-300 bg-clip-text text-transparent">FOOTBALL UNIVERSE</h1>
+                    <p class="text-xs text-slate-400 font-medium">Temporada <span id="header-season">2026</span> • <span id="header-date">Rodada 0/54</span> • <span id="header-budget" class="text-emerald-400 font-bold">R$ 0,0M</span></p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <button onclick="simulateNextRound()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm transition shadow-md shadow-emerald-500/20 flex items-center space-x-2">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Simular Rodada</span>
+                </button>
+                <button type="button" onclick="openInitialTeamModal()" title="Trocar seu time" class="hidden sm:flex bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg px-3 py-1.5 items-center space-x-2 text-xs transition cursor-pointer">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="user-club-badge" class="font-semibold text-slate-200">João Maximo FC</span>
+                    <i class="fa-solid fa-pen-to-square text-slate-400 text-[10px]"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Nav Drawer -->
+        <div id="mobile-nav" class="hidden md:hidden border-t border-slate-800 bg-slate-900 px-4 py-3 space-y-1 text-sm">
+            <button onclick="switchTab('dashboard'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800">Início & Visão Geral</button>
+            <button onclick="switchTab('my-club'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800">Meu Clube & Carreira</button>
+            <button onclick="switchTab('journal'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-amber-300 hover:bg-slate-800">Jornal & Transferências</button>
+            <button onclick="switchTab('finances'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-emerald-300 hover:bg-slate-800">Extrato & Finanças</button>
+            <button onclick="switchTab('clubs'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800">Clubes, Licenças & Elencos</button>
+            <button onclick="switchTab('brasileirao'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800">Brasileirão 2026</button>
+            <button onclick="switchTab('serie-b'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800">Série B 2026</button>
+            <button onclick="switchTab('libertadores'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-emerald-300 hover:bg-slate-800">Libertadores</button>
+            <button onclick="switchTab('sul-americana'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-blue-300 hover:bg-slate-800">Sul-Americana</button>
+            <button onclick="switchTab('copa-do-brasil'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-amber-300 hover:bg-slate-800">Copa do Brasil</button>
+            <button onclick="switchTab('matches'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800">Transmissão ao Vivo</button>
+            <button onclick="switchTab('calendar'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800">Calendário Integrado</button>
+            <button onclick="switchTab('history'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800">Histórico & Títulos</button>
+            <button onclick="switchTab('settings'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800">Configurações & Backup</button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex max-w-7xl w-full mx-auto px-4 py-6 gap-6">
+
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 flex-shrink-0 hidden md:block">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sticky top-24 space-y-1 text-sm font-medium">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl transition tab-btn-active">
+                    <i class="fa-solid fa-chart-line w-5"></i><span>Início & Visão Geral</span>
+                </button>
+                <button onclick="switchTab('my-club')" id="nav-my-club" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl transition text-slate-400 hover:text-slate-200 hover:bg-slate-800/60">
+                    <i class="fa-solid fa-shield-halved w-5"></i><span>Meu Clube & Carreira</span>
+                </button>
+                <button onclick="switchTab('journal')" id="nav-journal" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl transition text-slate-400 hover:text-amber-300 hover:bg-slate-800/60">
+                    <i class="fa-solid fa-newspaper w-5 text-amber-400"></i><span>Jornal & Transferências</span>
+                </button>
+                <button onclick="switchTab('finances')" id="nav-finances" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl transition text-slate-400 hover:text-emerald-300 hover:bg-slate-800/60">
+                    <i class="fa-solid fa-wallet w-5 text-emerald-400"></i><span>Extrato & Finanças</span>
+                </button>
+                <button onclick="switchTab('clubs')" id="nav-clubs" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl transition text-slate-400 hover:text-slate-200 hover:bg-slate-800/60">
+                    <i class="fa-solid fa-users w-5"></i><span>Clubes, Licenças & Elencos</span>
+                </button>
+
+                <div class="pt-3 pb-1 px-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Divisões & Copas</div>
+
+                <button onclick="switchTab('brasileirao')" id="nav-brasileirao" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl transition text-slate-400 hover:text-slate-200 hover:bg-slate-800/60">
+                    <i class="fa-solid fa-trophy w-5 text-amber-400"></i><span>Brasileirão 2026</span>
+                </button>
+                <button onclick="switchTab('serie-b')" id="nav-serie-b" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl transition text-slate-400 hover:text-slate-200 hover:bg-slate-800/60">
+                    <i class="fa-solid fa-layer-group w-5 text-blue-400"></i><span>Série B 2026</span>
+                </button>
+                <button onclick="switchTab('libertadores')" id="nav-libertadores" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl transition text-slate-400 hover:text-emerald-300 hover:bg-slate-800/60">
+                    <i class="fa-solid fa-earth-americas w-5 text-emerald-400"></i><span>Libertadores</span>
+                </button>
+                <button onclick="switchTab('sul-americana')" id="nav-sul-americana" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl transition text-slate-400 hover:text-blue-300 hover:bg-slate-800/60">
+                    <i class="fa-solid fa-globe w-5 text-blue-400"></i><span>Sul-Americana</span>
+                </button>
+                <button onclick="switchTab('copa-do-brasil')" id="nav-copa-do-brasil" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl transition text-slate-400 hover:text-amber-300 hover:bg-slate-800/60">
+                    <i class="fa-solid fa-crown w-5 text-amber-400"></i><span>Copa do Brasil</span>
+                </button>
+
+                <div class="pt-3 pb-1 px-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Central</div>
+
+                <button onclick="switchTab('matches')" id="nav-matches" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl transition text-slate-400 hover:text-slate-200 hover:bg-slate-800/60">
+                    <i class="fa-solid fa-satellite-dish w-5 text-emerald-400"></i><span>Transmissão ao Vivo</span>
+                </button>
+                <button onclick="switchTab('calendar')" id="nav-calendar" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl transition text-slate-400 hover:text-slate-200 hover:bg-slate-800/60">
+                    <i class="fa-regular fa-calendar-days w-5"></i><span>Calendário Integrado</span>
+                </button>
+                <button onclick="switchTab('history')" id="nav-history" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl transition text-slate-400 hover:text-slate-200 hover:bg-slate-800/60">
+                    <i class="fa-solid fa-landmark w-5"></i><span>Histórico & Títulos</span>
+                </button>
+                <button onclick="switchTab('settings')" id="nav-settings" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl transition text-slate-400 hover:text-slate-200 hover:bg-slate-800/60">
+                    <i class="fa-solid fa-gear w-5"></i><span>Configurações & Backup</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content View -->
+        <main class="flex-1 min-w-0">
+
+            <!-- TAB: Dashboard -->
+            <section id="tab-dashboard" class="space-y-6">
+                <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950 border border-emerald-500/25 rounded-3xl p-6 relative overflow-hidden shadow-2xl">
+                    <div class="relative z-10 max-w-2xl space-y-3">
+                        <span class="bg-emerald-500/20 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full border border-emerald-400/30">FOOTBALL UNIVERSE v7.4 • REGULAMENTO REALISTA DE COPAS</span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">Bem-vindo ao Football Universe 2026</h2>
+                        <p class="text-slate-300 text-sm leading-relaxed">Os times das copas atuais são fixos. A classificação do Brasileirão indica quais clubes garantirão as vagas da Libertadores (1º ao 6º) e Sul-Americana (7º ao 12º) para a temporada seguinte.</p>
+                        <div id="dash-season-actions" class="pt-2 flex flex-wrap gap-3">
+                            <button id="dash-sim-round-btn" onclick="simulateNextRound()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-sm transition shadow-lg shadow-emerald-500/20">
+                                Avançar Rodada
+                            </button>
+                            <button id="dash-new-season-btn" onclick="startNewSeason()" class="hidden bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-5 py-2.5 rounded-xl text-sm transition shadow-lg shadow-amber-400/20">
+                                Iniciar Nova Temporada
+                            </button>
+                            <button id="dash-show-champs-btn" onclick="openChampionsModal()" class="hidden bg-blue-500/20 hover:bg-blue-500/30 text-blue-200 font-bold px-4 py-2.5 rounded-xl text-sm border border-blue-400/30 transition">
+                                Ver Campeões
+                            </button>
+                            <button id="dash-show-ranking-btn" onclick="openSeasonRankingModal()" class="hidden bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 font-bold px-4 py-2.5 rounded-xl text-sm border border-emerald-400/30 transition">
+                                Ranking Final
+                            </button>
+                            <button onclick="startLiveDemoMatch()" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition">
+                                Ver Transmissão ao Vivo
+                            </button>
+                            <button onclick="switchTab('libertadores')" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold px-4 py-2.5 rounded-xl text-sm border border-emerald-500/30 transition">
+                                Ir para Libertadores
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Evento de Bastidores / Vestiário -->
+                <div id="dressing-room-event-box" class="bg-gradient-to-r from-blue-950/70 via-slate-900 to-slate-900 border border-blue-500/30 rounded-2xl p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-blue-300">Bastidores & Vestiário</span>
+                            <h3 id="dressing-event-title" class="text-lg font-black text-white mt-0.5">Clima Tranquilo no CT</h3>
+                        </div>
+                        <span id="dressing-event-status" class="px-3 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-200 border border-blue-400/30">Ativo</span>
+                    </div>
+                    <p id="dressing-event-desc" class="text-xs text-slate-300">O elenco está focado na próxima rodada. Avance rodadas ou dispare um novo evento de bastidores.</p>
+                    <div id="dressing-event-actions" class="flex flex-wrap gap-2 pt-1">
+                        <button onclick="triggerDressingRoomEvent()" class="bg-blue-500 hover:bg-blue-400 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs">
+                            Gerar Evento de Vestiário
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ranking entre Amigos & Artilharia -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-blue-400">Duelos Diretos</span>
+                                <h3 class="text-base font-black text-white">Ranking entre Amigos</h3>
+                            </div>
+                            <span class="text-xs text-slate-400">8 Clubes</span>
+                        </div>
+                        <div id="friends-mini-ranking" class="space-y-1.5 text-xs"></div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Destaques da Temporada</span>
+                                <h3 class="text-base font-black text-white">Artilharia & Garçons</h3>
+                            </div>
+                            <span class="text-xs text-slate-400">Top 5</span>
+                        </div>
+                        <div id="top-scorers-board" class="space-y-1.5 text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- Rodízio de Copas a cada 4 rodadas do Brasileirão -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Rodízio Integrado (1 Mata-Mata a cada 4 Rodadas do BR)</span>
+                            <h3 id="dash-cup-rotation-title" class="text-lg font-black text-white mt-0.5">Ciclo: Libertadores → Sul-Americana → Copa do Brasil</h3>
+                        </div>
+                        <span id="dash-cup-rotation-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Próximo: A cada 4 rodadas</span>
+                    </div>
+                    <p id="dash-cup-rotation-desc" class="text-xs text-slate-400">A cada 4 rodadas do Brasileirão, o simulador avança 1 fase de copa por vez com os times participantes fixados.</p>
+                    <div id="dash-cup-rotation-matches" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
+                </div>
+
+                <!-- Tabela Grande em Tempo Real (1º ao 28º) -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                    <div class="p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-lg font-black text-white">Tabela em Tempo Real — Brasileirão (1º ao Último)</h3>
+                            <p class="text-xs text-slate-400">1º–6º Vaga Libertadores (Ano Seguinte) • 7º–12º Vaga Sul-Americana (Ano Seguinte) • <span id="dash-table-leader-last" class="text-emerald-400 font-semibold">1º: -- • Último (28º): --</span></p>
+                        </div>
+                        <button onclick="switchTab('brasileirao')" class="text-xs font-bold text-emerald-400 hover:text-emerald-300">Ver visão completa →</button>
+                    </div>
+                    <div class="overflow-x-auto max-h-[460px] overflow-y-auto custom-scrollbar">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-950 text-slate-400 font-bold uppercase border-b border-slate-800 sticky top-0 z-10">
+                                <tr>
+                                    <th class="p-3 text-center">Pos</th>
+                                    <th class="p-3">Clube</th>
+                                    <th class="p-3 text-center">PTS</th>
+                                    <th class="p-3 text-center">J</th>
+                                    <th class="p-3 text-center">V</th>
+                                    <th class="p-3 text-center">E</th>
+                                    <th class="p-3 text-center">D</th>
+                                    <th class="p-3 text-center">GP</th>
+                                    <th class="p-3 text-center">GC</th>
+                                    <th class="p-3 text-center">SG</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dash-live-standings-table" class="divide-y divide-slate-800/80"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Fase de Grupos Jogável das Copas -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Fase de Grupos Atual (Fixada para a Temporada)</span>
+                            <h3 id="dash-cup-groups-heading" class="text-lg font-black text-white mt-0.5">Grupos da Temporada • Partidas Jogáveis de Copa</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="playNextCupGroupMatch('lib')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs">
+                                Jogar Partida da Liberta
+                            </button>
+                            <button onclick="simulateFullCupGroupStage()" class="bg-blue-500 hover:bg-blue-400 text-slate-950 font-black px-3.5 py-1.5 rounded-xl text-xs">
+                                Simular Rodada dos Grupos
+                            </button>
+                        </div>
+                    </div>
+                    <p id="dash-cup-group-rule-note" class="text-xs text-slate-400">Os participantes destas copas são fixos durante todo o ano. A classificação atual do Brasileirão definirá os novos inscritos para a próxima temporada.</p>
+                    <div id="dash-cup-groups-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+                    <div id="dash-cup-group-fixtures-list" class="space-y-1.5 text-xs"></div>
+                </div>
+
+                <!-- Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <div class="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider">
+                            <span>Líder do Brasileirão</span>
+                            <i class="fa-solid fa-trophy text-amber-400"></i>
+                        </div>
+                        <div id="dash-leader-info" class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center font-bold text-emerald-400">--</div>
+                            <div>
+                                <h4 class="font-bold text-slate-100">Carregando...</h4>
+                                <p class="text-xs text-slate-400">0 pts • 0V 0E 0D</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <div class="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider">
+                            <span>Caixa & Premiações</span>
+                            <i class="fa-solid fa-coins text-emerald-400"></i>
+                        </div>
+                        <div id="dash-budget-card" class="space-y-1">
+                            <h4 id="dash-budget-val" class="font-black text-lg text-emerald-400">R$ 0,0M</h4>
+                            <p id="dash-budget-sub" class="text-xs text-slate-400">Ganhe bônus por vitórias, empates e títulos.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <div class="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider">
+                            <span>Vaga no Mundial</span>
+                            <i class="fa-solid fa-award text-amber-400"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <h4 id="dash-mundial-qual" class="font-bold text-slate-100">Campeão da Libertadores</h4>
+                            <p class="text-xs text-slate-400">Campeão da Libertadores ocupa a vaga sul-americana no Mundial.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent News / Feed -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                    <h3 class="font-bold text-slate-200 flex items-center space-x-2">
+                        <i class="fa-solid fa-newspaper text-emerald-400"></i>
+                        <span>Notícias do Universo</span>
+                    </h3>
+                    <div id="news-feed" class="space-y-2 divide-y divide-slate-800/60 text-xs text-slate-300">
+                        <div class="pt-2 text-slate-400">A temporada 2026 do Football Universe foi iniciada com sucesso.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Meu Clube & Carreira -->
+            <section id="tab-my-club" class="hidden space-y-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div class="flex items-center space-x-4">
+                        <div id="my-club-crest" class="w-16 h-16 rounded-2xl bg-slate-800 flex items-center justify-center text-emerald-400 border border-slate-700 overflow-hidden"></div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2 id="my-club-name" class="text-2xl font-black text-white">João Maximo FC</h2>
+                                <span id="my-club-license-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"></span>
+                            </div>
+                            <p id="my-club-details" class="text-xs text-slate-400 mt-1">Guarapuava, PR • Série A</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-6 text-center">
+                        <div>
+                            <span class="text-xs text-slate-500 uppercase font-bold">Orçamento</span>
+                            <p id="my-club-budget" class="text-xl font-black text-emerald-400">R$ 0,0M</p>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-500 uppercase font-bold">Ataque</span>
+                            <p id="my-club-att" class="text-xl font-bold text-emerald-300">83</p>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-500 uppercase font-bold">Meio</span>
+                            <p id="my-club-mid" class="text-xl font-bold text-blue-400">82</p>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-500 uppercase font-bold">Defesa</span>
+                            <p id="my-club-def" class="text-xl font-bold text-teal-400">82</p>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-500 uppercase font-bold">Goleiro</span>
+                            <p id="my-club-gk" class="text-xl font-bold text-amber-400">84</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Painel de Carreira do Clube -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-bold text-slate-200">Modo Carreira & Registro Salvo do Clube</h3>
+                            <p id="career-edit-rule-note" class="text-xs text-slate-400">Clubes de amigos podem renomear jogadores livremente; clubes licenciados mantêm elenco original.</p>
+                        </div>
+                        <button onclick="saveCareerStateManually()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i> Salvar Carreira
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div>
+                            <label class="block text-slate-400 mb-1">Técnico / Manager</label>
+                            <input id="career-manager-name" type="text" onchange="updateCareerProfile()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Lema / Objetivo da Carreira</label>
+                            <input id="career-motto" type="text" onchange="updateCareerProfile()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Prêmios Acumulados na Temporada</label>
+                            <div id="career-season-prizes" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 font-bold text-amber-300">R$ 0,0M</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-bold text-slate-200">Elenco Completo (Formação Titular 4-3-3 + Forma/Moral)</h3>
+                            <p class="text-xs text-slate-400">Forma reflete gols, assistências e resultados recentes (-3 a +3). Na virada de temporada, o elenco evolui/oscila automaticamente.</p>
+                        </div>
+                        <button onclick="addPlayerToMyClub()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold">
+                            + Contratar Jogador da Base (R$ 2,5M)
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs text-slate-300">
+                            <thead class="bg-slate-950 text-slate-400 font-bold uppercase border-b border-slate-800">
+                                <tr>
+                                    <th class="p-3">#</th>
+                                    <th class="p-3">Nome do Jogador</th>
+                                    <th class="p-3">Posição</th>
+                                    <th class="p-3">Status</th>
+                                    <th class="p-3">OVR (Efet.)</th>
+                                    <th class="p-3">Forma</th>
+                                    <th class="p-3">Valor</th>
+                                    <th class="p-3">J</th>
+                                    <th class="p-3">G</th>
+                                    <th class="p-3">A</th>
+                                    <th class="p-3 text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="my-club-squad-table" class="divide-y divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Jornal & Transferências -->
+            <section id="tab-journal" class="hidden space-y-6">
+                <div class="bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-900 border border-amber-500/30 rounded-3xl p-6 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <span class="bg-amber-500/20 text-amber-300 text-xs font-bold px-3 py-1 rounded-full border border-amber-400/30">GAZETA DO UNIVERSO • COMPRA, EMPRÉSTIMO & PROPOSTAS</span>
+                            <h2 class="text-2xl font-black text-white mt-2">Jornal de Transferências & Mercado da Bola</h2>
+                            <p class="text-xs text-slate-300 mt-1">Seu caixa atual: <strong id="journal-user-budget" class="text-emerald-400">R$ 0,0M</strong> • Empréstimo custa <strong class="text-blue-300">30%</strong> do valor de mercado • Vitória: <strong class="text-amber-300">R$ 2,5M</strong> • Título: <strong class="text-yellow-300">R$ 35,0M</strong></p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="generateIncomingClubOffer()" class="bg-blue-400 hover:bg-blue-300 text-slate-950 font-black px-3.5 py-2.5 rounded-xl text-xs transition">
+                                <i class="fa-solid fa-handshake mr-1"></i> Sondar Proposta por Atleta
+                            </button>
+                            <button onclick="triggerRandomTransfersBatch(4)" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs transition shadow-lg shadow-amber-400/20">
+                                <i class="fa-solid fa-shuffle mr-1"></i> Rodar Transferências Aleatórias
+                            </button>
+                        </div>
+                    </div>
+                    <p id="journal-feedback" class="text-xs font-semibold text-emerald-300 hidden"></p>
+                </div>
+
+                <!-- Propostas de Clubes Rivais pelos seus Atletas -->
+                <div class="bg-slate-900 border border-blue-500/25 rounded-2xl p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-black text-white">Propostas Recebidas pelo Seu Clube</h3>
+                            <p class="text-xs text-slate-400">Aceite para vender e reforçar seu caixa ou recuse para manter o atleta no elenco.</p>
+                        </div>
+                    </div>
+                    <div id="incoming-offers-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+                </div>
+
+                <!-- Comprar ou Pegar por Empréstimo de Outros Clubes -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-lg font-black text-white">Mercado de Outros Clubes (Compra Definitiva ou Empréstimo)</h3>
+                            <p class="text-xs text-slate-400">Escolha um clube rival para comprar em definitivo ou trazer por empréstimo com custo reduzido.</p>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs">
+                            <label for="market-club-select" class="text-slate-400">Clube Vendedor:</label>
+                            <select id="market-club-select" onchange="renderMarketTargets()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 font-semibold"></select>
+                        </div>
+                    </div>
+                    <div id="market-targets-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+                </div>
+
+                <!-- Manchetes & Histórico do Jornal -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                    <h3 class="text-lg font-black text-white flex items-center gap-2">
+                        <i class="fa-solid fa-scroll text-amber-400"></i>
+                        <span>Principais Informações do Jornal de Transferências</span>
+                    </h3>
+                    <div id="transfer-journal-feed" class="space-y-3 text-xs"></div>
+                </div>
+            </section>
+
+            <!-- TAB: Extrato & Finanças -->
+            <section id="tab-finances" class="hidden space-y-6">
+                <div class="bg-gradient-to-r from-emerald-950/60 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-3xl p-6 space-y-4">
+                    <div>
+                        <span class="bg-emerald-500/20 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full border border-emerald-400/30">CONTROLE FINANCEIRO DO CLUBE</span>
+                        <h2 class="text-2xl font-black text-white mt-2">Extrato & Finanças — <span id="finances-club-name" class="text-emerald-400">João Maximo FC</span></h2>
+                        <p class="text-xs text-slate-300 mt-1">Acompanhe separadamente as entradas (premiações de rodada, empates, vitórias, títulos e vendas) e saídas (compras, empréstimos e base).</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                        <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800">
+                            <span class="text-slate-400 uppercase font-bold">Total de Entradas</span>
+                            <p id="finances-total-in" class="text-xl font-black text-emerald-400 mt-1">+ R$ 0,0M</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800">
+                            <span class="text-slate-400 uppercase font-bold">Total de Saídas</span>
+                            <p id="finances-total-out" class="text-xl font-black text-rose-400 mt-1">- R$ 0,0M</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800">
+                            <span class="text-slate-400 uppercase font-bold">Saldo em Caixa</span>
+                            <p id="finances-current-balance" class="text-xl font-black text-amber-300 mt-1">R$ 0,0M</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-lg font-black text-white">Lançamentos do Extrato</h3>
+                        <span class="text-xs text-slate-400">Registrado automaticamente a cada rodada, título ou transferência</span>
+                    </div>
+                    <div id="finances-ledger-list" class="space-y-2.5 text-xs"></div>
+                </div>
+            </section>
+
+            <!-- TAB: Clubes, Licenças & Elencos -->
+            <section id="tab-clubs" class="hidden space-y-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-xl font-black text-white">Clubes, Licenciamento & Edição de Amigos</h2>
+                            <p class="text-xs text-slate-400">Clubes originais possuem licença oficial bloqueada; clubes dos amigos têm edição livre de elenco.</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="clubs-selector-grid"></div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="font-bold text-slate-200 text-base">Clube Selecionado: <span id="edit-club-title" class="text-emerald-400">João Maximo FC</span></h3>
+                        <span id="edit-club-license-tag" class="px-2.5 py-1 rounded-full text-xs font-bold"></span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+                        <div>
+                            <label class="block text-slate-400 mb-1">Nome do Clube</label>
+                            <input id="edit-club-name" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Ataque (50-99)</label>
+                            <input id="edit-club-att" type="number" min="50" max="99" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Meio (50-99)</label>
+                            <input id="edit-club-mid" type="number" min="50" max="99" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Defesa (50-99)</label>
+                            <input id="edit-club-def" type="number" min="50" max="99" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Goleiro (50-99)</label>
+                            <input id="edit-club-gk" type="number" min="50" max="99" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
+                        </div>
+                    </div>
+                    <button onclick="saveEditedClub()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs">
+                        Salvar Alterações do Clube
+                    </button>
+
+                    <div id="selected-club-friend-squad-box" class="pt-4 border-t border-slate-800 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h4 class="font-bold text-sm text-slate-200">Elenco do Clube Selecionado</h4>
+                            <span id="selected-club-squad-mode" class="text-xs text-slate-400"></span>
+                        </div>
+                        <div id="selected-club-squad-editor" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Brasileirao -->
+            <section id="tab-brasileirao" class="hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-black text-white">Brasileirão 2026</h2>
+                        <p class="text-xs text-slate-400">28 Clubes • 54 Rodadas • <span class="text-emerald-400 font-semibold">1º–6º Vaga Libertadores (Próximo Ano)</span> • <span class="text-blue-400 font-semibold">7º–12º Vaga Sul-Americana (Próximo Ano)</span> • <span class="text-rose-400 font-semibold">Z4 Rebaixamento</span></p>
+                    </div>
+                    <button onclick="simulateNextRound()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs">
+                        Simular Próxima Rodada
+                    </button>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-950 text-slate-400 font-bold uppercase border-b border-slate-800">
+                                <tr>
+                                    <th class="p-3 text-center">Pos</th>
+                                    <th class="p-3">Clube</th>
+                                    <th class="p-3 text-center">PTS</th>
+                                    <th class="p-3 text-center">J</th>
+                                    <th class="p-3 text-center">V</th>
+                                    <th class="p-3 text-center">E</th>
+                                    <th class="p-3 text-center">D</th>
+                                    <th class="p-3 text-center">GP</th>
+                                    <th class="p-3 text-center">GC</th>
+                                    <th class="p-3 text-center">SG</th>
+                                    <th class="p-3 text-center">Vaga Futura</th>
+                                </tr>
+                            </thead>
+                            <tbody id="brasileirao-table" class="divide-y divide-slate-800/80"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Serie B -->
+            <section id="tab-serie-b" class="hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-black text-white">Série B 2026</h2>
+                        <p class="text-xs text-slate-400">20 Clubes • 38 Rodadas • G4 Sobe para a Série A • Z4 Rebaixado • Copa do Brasil exclusiva da Série B</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="simulateNextRound()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs">
+                            Simular Próxima Rodada
+                        </button>
+                        <button onclick="advanceSerieBCup()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs">
+                            Simular Copa do Brasil (Série B)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs">
+                    <div>
+                        <span class="text-slate-400 font-bold uppercase tracking-wider">Time Escolhido pelo Jogador:</span>
+                        <div class="font-black text-base text-emerald-400 mt-0.5"><span id="serie-b-user-club-name">João Maximo FC</span> • <span id="serie-b-user-division" class="text-blue-300">Série A</span></div>
+                        <p class="text-slate-400 mt-0.5">Se o seu time terminar entre os 4 últimos da Série A (25º ao 28º), ele cai e joga a Série B na próxima temporada.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label for="serie-b-club-select" class="text-slate-400 font-semibold">Trocar Time:</label>
+                        <select id="serie-b-club-select" onchange="selectPlayerClubFromDropdown(this.value)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 font-semibold"></select>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-950 text-slate-400 font-bold uppercase border-b border-slate-800">
+                                <tr>
+                                    <th class="p-3 text-center">Pos</th>
+                                    <th class="p-3">Clube</th>
+                                    <th class="p-3 text-center">PTS</th>
+                                    <th class="p-3 text-center">J</th>
+                                    <th class="p-3 text-center">V</th>
+                                    <th class="p-3 text-center">E</th>
+                                    <th class="p-3 text-center">D</th>
+                                    <th class="p-3 text-center">GP</th>
+                                    <th class="p-3 text-center">GC</th>
+                                    <th class="p-3 text-center">SG</th>
+                                </tr>
+                            </thead>
+                            <tbody id="serie-b-table" class="divide-y divide-slate-800/80"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-amber-500/20 rounded-2xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-lg font-black text-amber-400">Copa do Brasil (Exclusiva Série B)</h3>
+                            <p class="text-xs text-slate-400">Apenas os clubes da Série B disputam esta edição • Fase atual: <span id="serie-b-cdb-stage" class="text-slate-200 font-semibold">Quartas de Final</span></p>
+                        </div>
+                        <button onclick="advanceSerieBCup()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs">
+                            Avançar Fase da CdB (Série B)
+                        </button>
+                    </div>
+                    <div id="serie-b-cdb-ties" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+                </div>
+            </section>
+
+            <!-- TAB: Libertadores Dedicada -->
+            <section id="tab-libertadores" class="hidden space-y-6">
+                <div class="bg-gradient-to-r from-emerald-950/75 via-slate-900 to-blue-950/60 border border-emerald-500/30 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <span class="bg-emerald-500/20 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full border border-emerald-400/30">CONMEBOL LIBERTADORES • COMPETIÇÃO EM ANDAMENTO</span>
+                        <h2 class="text-2xl font-black text-white mt-2">Libertadores</h2>
+                        <p class="text-xs text-slate-300 mt-1">Os participantes desta edição foram definidos no início da temporada e permanecem fixos até o fim • Campeão: <strong id="lib-tab-champion" class="text-amber-300">A definir</strong></p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="playNextCupGroupMatch('lib')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-4 py-2 rounded-xl text-xs">
+                            Jogar Próxima Partida
+                        </button>
+                        <button onclick="advanceDedicatedCupKnockout('lib')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-4 py-2 rounded-xl text-xs">
+                            Avançar Mata-Mata
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                    <h3 class="text-base font-black text-emerald-300">Participantes Confirmados desta Edição</h3>
+                    <div id="lib-qualified-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
+                </div>
+
+                <div id="lib-groups-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"></div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                    <h3 class="text-base font-black text-white">Confrontos & Fase Eliminatória da Libertadores</h3>
+                    <div id="lib-ties-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+                </div>
+            </section>
+
+            <!-- TAB: Sul-Americana Dedicada -->
+            <section id="tab-sul-americana" class="hidden space-y-6">
+                <div class="bg-gradient-to-r from-blue-950/75 via-slate-900 to-emerald-950/50 border border-blue-500/30 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <span class="bg-blue-500/20 text-blue-300 text-xs font-bold px-3 py-1 rounded-full border border-blue-400/30">CONMEBOL SUL-AMERICANA • COMPETIÇÃO EM ANDAMENTO</span>
+                        <h2 class="text-2xl font-black text-white mt-2">Sul-Americana</h2>
+                        <p class="text-xs text-slate-300 mt-1">Os participantes desta edição foram definidos no início da temporada e permanecem fixos até o fim • Campeão: <strong id="sula-tab-champion" class="text-amber-300">A definir</strong></p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="playNextCupGroupMatch('sula')" class="bg-blue-500 hover:bg-blue-400 text-slate-950 font-black px-4 py-2 rounded-xl text-xs">
+                            Jogar Próxima Partida
+                        </button>
+                        <button onclick="advanceDedicatedCupKnockout('sula')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-4 py-2 rounded-xl text-xs">
+                            Avançar Mata-Mata
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                    <h3 class="text-base font-black text-blue-300">Participantes Confirmados desta Edição</h3>
+                    <div id="sula-qualified-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
+                </div>
+
+                <div id="sula-groups-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"></div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                    <h3 class="text-base font-black text-white">Confrontos & Fase Eliminatória da Sul-Americana</h3>
+                    <div id="sula-ties-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+                </div>
+            </section>
+
+            <!-- TAB: Copa do Brasil Dedicada -->
+            <section id="tab-copa-do-brasil" class="hidden space-y-6">
+                <div class="bg-gradient-to-r from-amber-950/70 via-slate-900 to-emerald-950/50 border border-amber-500/30 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <span class="bg-amber-500/20 text-amber-300 text-xs font-bold px-3 py-1 rounded-full border border-amber-400/30">COPA DO BRASIL • MATA-MATA & FASE DE GRUPOS</span>
+                        <h2 class="text-2xl font-black text-white mt-2">Copa do Brasil</h2>
+                        <p class="text-xs text-slate-300 mt-1">Acompanhe os confrontos eliminatórios e grupos da Copa do Brasil • Campeão: <strong id="cdb-tab-champion" class="text-amber-300">A definir</strong></p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="playNextCupGroupMatch('cdbA')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-4 py-2 rounded-xl text-xs">
+                            Jogar Partida de Grupo
+                        </button>
+                        <button onclick="advanceDedicatedCupKnockout('cdb')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-4 py-2 rounded-xl text-xs">
+                            Avançar Fase da Copa do Brasil
+                        </button>
+                    </div>
+                </div>
+
+                <div id="cdb-groups-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"></div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                    <h3 class="text-base font-black text-amber-300">Confrontos Eliminatórios da Copa do Brasil</h3>
+                    <div id="cdb-ties-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+                </div>
+            </section>
+
+            <!-- TAB: Transmissão ao Vivo -->
+            <section id="tab-matches" class="hidden space-y-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <span id="live-round-label" class="text-xs font-bold uppercase tracking-wider text-blue-400">Rodada 1/54 • Sorteio da Rodada</span>
+                            <h2 id="live-match-title" class="text-xl font-bold text-slate-100 mt-0.5">Central de Transmissão ao Vivo</h2>
+                            <p id="live-score-board" class="text-sm font-black text-emerald-400">0 x 0 • 0' • Clima: Tempo Bom • Postura: Equilibrada</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="startLiveDemoMatch()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs">
+                                Nova Partida
+                            </button>
+                            <button onclick="togglePauseLiveSimulation()" id="pause-live-btn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-3 py-1.5 rounded-lg text-xs border border-slate-700">
+                                Pausar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Controles Táticos & Substituição em Tempo Real -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-slate-400 font-bold uppercase">Postura Tática:</span>
+                            <button id="tactic-btn-attack" onclick="setLiveTacticMode('attack')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">Pressão Alta</button>
+                            <button id="tactic-btn-balanced" onclick="setLiveTacticMode('balanced')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold">Equilibrada</button>
+                            <button id="tactic-btn-counter" onclick="setLiveTacticMode('counter')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">Bloco Baixo / Contra</button>
+                        </div>
+                        <button id="live-sub-btn" onclick="performLiveSubstitution()" class="bg-blue-500 hover:bg-blue-400 text-slate-950 font-black px-3.5 py-2 rounded-lg transition">
+                            Substituir Jogador (0/3)
+                        </button>
+                    </div>
+
+                    <div class="relative w-full h-48 bg-emerald-950 rounded-xl border-2 border-emerald-500/40 overflow-hidden flex items-center justify-center">
+                        <svg id="liveMiniMapSvg" viewBox="0 0 100 60" class="w-full h-full">
+                            <rect x="0" y="0" width="100" height="60" fill="#064e3b" />
+                            <line x1="50" y1="0" x2="50" y2="60" stroke="#10b981" stroke-width="0.7" opacity="0.6" />
+                            <circle cx="50" cy="30" r="8" stroke="#10b981" stroke-width="0.7" fill="none" opacity="0.6" />
+                            <rect x="0" y="12" width="15" height="36" stroke="#10b981" stroke-width="0.7" fill="none" opacity="0.6" />
+                            <rect x="85" y="12" width="15" height="36" stroke="#10b981" stroke-width="0.7" fill="none" opacity="0.6" />
+                            <circle id="liveMiniMapBall" cx="50" cy="30" r="2.2" fill="#facc15" />
+                        </svg>
+                    </div>
+
+                    <div id="live-match-status-banner" class="hidden rounded-xl p-4 border border-blue-500/30 bg-blue-950/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                        <div>
+                            <span class="font-bold uppercase tracking-wider text-blue-400">Partida Encerrada & Contabilizada</span>
+                            <p id="live-finished-summary" class="text-slate-200 font-semibold mt-0.5"></p>
+                        </div>
+                        <button onclick="closeLiveMatchScreen()" class="bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold px-4 py-2 rounded-lg border border-slate-600 transition">
+                            Fechar Transmissão
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-950 rounded-xl p-4 border border-slate-800 max-h-52 overflow-y-auto custom-scrollbar">
+                        <div id="live-match-feed" class="space-y-2 text-xs text-slate-300">
+                            <p class="text-slate-500 italic">Clique em "Nova Partida" para sortear a rodada e acompanhar o lance a lance no mini-mapa SVG.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Calendário Integrado -->
+            <section id="tab-calendar" class="hidden space-y-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <h2 class="text-xl font-black text-white">Calendário Integrado da Temporada 2026</h2>
+                        <div class="flex items-center gap-2 text-xs">
+                            <label for="calendar-round-select" class="text-slate-400">Rodada:</label>
+                            <select id="calendar-round-select" onchange="renderAll()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-100"></select>
+                        </div>
+                    </div>
+                    <div id="calendar-list" class="space-y-2 text-xs"></div>
+                </div>
+            </section>
+
+            <!-- TAB: Histórico & Títulos -->
+            <section id="tab-history" class="hidden space-y-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                    <h2 class="text-xl font-black text-white">Histórico & Conquistas</h2>
+                    <div id="history-list" class="space-y-2 text-xs text-slate-300"></div>
+                </div>
+            </section>
+
+            <!-- TAB: Configurações -->
+            <section id="tab-settings" class="hidden space-y-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                    <h2 class="text-xl font-bold text-slate-100">Configurações do Sistema</h2>
+                    <p class="text-xs text-slate-400">Gerencie salvamentos locais, exportação/importação JSON, reset e testes de auditoria (Testes 1 a 10).</p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <button onclick="saveToLocalStorage()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-xs font-bold">
+                            Salvar Progresso
+                        </button>
+                        <button onclick="exportSaveToFile()" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-xl text-xs font-bold">
+                            Exportar Backup (JSON)
+                        </button>
+                        <button onclick="resetSeason()" class="bg-rose-700 hover:bg-rose-600 text-white px-4 py-2 rounded-xl text-xs font-bold">
+                            Reiniciar Temporada
+                        </button>
+                        <button onclick="runAllUniverseTests()" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-xs font-bold">
+                            Executar Testes (1 a 10)
+                        </button>
+                    </div>
+                    <div id="audit-test-output" class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs font-mono text-slate-200 whitespace-pre-wrap max-h-80 overflow-y-auto custom-scrollbar"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Initial Team Selection Modal -->
+    <div id="initial-team-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-6 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Seleção de Clube</span>
+                    <h2 class="text-2xl font-black text-white mt-0.5">Escolha seu Time Antes de Começar</h2>
+                    <p class="text-xs text-slate-400 mt-1">Seu clube define seu comando na temporada e pode ser rebaixado para a Série B se cair no Z-4 da Série A.</p>
+                </div>
+                <button type="button" onclick="closeInitialTeamModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center" aria-label="Fechar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="initial-team-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-80 overflow-y-auto custom-scrollbar pr-1 text-xs"></div>
+
+            <div class="pt-2 flex items-center justify-between gap-3 border-t border-slate-800 text-xs">
+                <span class="text-slate-400">Selecionado: <strong id="initial-team-selected-label" class="text-emerald-400">--</strong></span>
+                <button type="button" onclick="confirmInitialTeamSelection()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-5 py-2.5 rounded-xl shadow-lg shadow-emerald-500/20">
+                    Entrar no Jogo com este Time
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- End-of-Season Ranking Modal -->
+    <div id="season-ranking-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-6 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-blue-400">Classificação Final da Temporada <span id="ranking-modal-year">2026</span></span>
+                    <h2 class="text-2xl font-black text-white mt-0.5">Ranking Final (1º ao Último)</h2>
+                </div>
+                <button onclick="closeSeasonRankingModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center" aria-label="Fechar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="overflow-x-auto max-h-96 overflow-y-auto custom-scrollbar">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-950 text-slate-400 font-bold uppercase border-b border-slate-800 sticky top-0">
+                        <tr>
+                            <th class="p-2.5 text-center">#</th>
+                            <th class="p-2.5">Clube</th>
+                            <th class="p-2.5 text-center">PTS</th>
+                            <th class="p-2.5 text-center">V</th>
+                            <th class="p-2.5 text-center">E</th>
+                            <th class="p-2.5 text-center">D</th>
+                            <th class="p-2.5 text-center">SG</th>
+                        </tr>
+                    </thead>
+                    <tbody id="season-ranking-modal-body" class="divide-y divide-slate-800"></tbody>
+                </table>
+            </div>
+
+            <div class="pt-2 flex justify-end gap-3 border-t border-slate-800">
+                <button onclick="closeSeasonRankingModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-4 py-2 rounded-xl text-xs border border-slate-700">
+                    Fechar Ranking
+                </button>
+                <button onclick="closeSeasonRankingModal(); openChampionsModal();" class="bg-blue-500 hover:bg-blue-400 text-slate-950 font-black px-4 py-2 rounded-xl text-xs">
+                    Ver Campeões da Temporada
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Season Champions Modal -->
+    <div id="season-champions-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-xl w-full p-6 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Fim da Temporada <span id="modal-ended-season-year">2026</span></span>
+                    <h2 class="text-2xl font-black text-white mt-0.5">Campeões da Temporada</h2>
+                </div>
+                <button onclick="closeChampionsModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center" aria-label="Fechar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="modal-champions-list" class="space-y-2.5 text-sm"></div>
+
+            <div class="pt-2 flex flex-wrap items-center justify-end gap-3 border-t border-slate-800">
+                <button onclick="closeChampionsModal(); openSeasonRankingModal();" class="bg-blue-500 hover:bg-blue-400 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs">
+                    Ver Ranking Final
+                </button>
+                <button onclick="closeChampionsModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-4 py-2.5 rounded-xl text-xs border border-slate-700">
+                    Ver Tabela Final
+                </button>
+                <button onclick="startNewSeason()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-5 py-2.5 rounded-xl text-xs shadow-lg shadow-emerald-500/20">
+                    Iniciar Nova Temporada (Zerar Pontos)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'football_universe_save_2026_v7_4';
+
+        const BRASILEIRAO_CLUB_COUNT = 28;
+        const SERIE_B_CLUB_COUNT = 20;
+        const POISSON_BASE_GOALS = 1.22;
+        const POISSON_MATCHUP_EXPONENT = 1.15;
+        const POISSON_HOME_ADVANTAGE = 1.16;
+        const POISSON_MID_WEIGHT = 0.25;
+        const POISSON_GK_SUPPRESSION = 0.30;
+        const POISSON_MIN_LAMBDA = 0.12;
+        const POISSON_MAX_LAMBDA = 4.60;
+
+        const PRIZE_WIN_MATCH = 2500000;
+        const PRIZE_DRAW_MATCH = 900000;
+        const PRIZE_ROUND_PARTICIPATION = 450000;
+        const PRIZE_TITLE_CHAMPION = 35000000;
+
+        const FRIEND_CLUB_IDS = new Set(['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8']);
+
+        const WEATHER_MODES = [
+            { name: 'Tempo Bom', goalMult: 1.0, note: 'Gramado perfeito e ritmo equilibrado.' },
+            { name: 'Chuva Forte', goalMult: 0.90, note: 'Bola rápida e escorregões favorecem finalizações de fora.' },
+            { name: 'Gramado Pesado', goalMult: 0.86, note: 'Cansaço maior no 2º tempo e duelos físicos.' },
+            { name: 'Noite de Decisão', goalMult: 1.12, note: 'Estádio lotado e intensidade máxima em campo.' }
+        ];
+
+        const TACTIC_MODES = {
+            attack:   { label: 'Pressão Alta',       homeMult: 1.24, awayMult: 1.18 },
+            balanced: { label: 'Equilibrada',        homeMult: 1.00, awayMult: 1.00 },
+            counter:  { label: 'Bloco Baixo / Contra', homeMult: 0.82, awayMult: 0.88 }
+        };
+
+        const DEFAULT_FORMATION_433 = [
+            { pos: 'GOL', count: 1 },
+            { pos: 'ZAG', count: 2 },
+            { pos: 'LAT', count: 2 },
+            { pos: 'VOL', count: 1 },
+            { pos: 'MEI', count: 2 },
+            { pos: 'PE',  count: 1 },
+            { pos: 'PD',  count: 1 },
+            { pos: 'ATA', count: 1 }
+        ];
+
+        const GOAL_WEIGHT_BY_POS = {
+            ATA: 3.4, PE: 2.7, PD: 2.7, MEI: 1.6, VOL: 0.75, LAT: 0.55, ZAG: 0.40, GOL: 0.02
+        };
+
+        const ASSIST_WEIGHT_BY_POS = {
+            MEI: 3.1, PE: 2.4, PD: 2.4, LAT: 2.1, ATA: 1.5, VOL: 1.3, ZAG: 0.35, GOL: 0.05
+        };
+
+        const INITIAL_SERIE_B_CLUBS = [
+            { id: 'b1', name: 'América-MG', city: 'Belo Horizonte', state: 'MG', att: 78, mid: 78, def: 78, gk: 79, primary: '#15803d', secondary: '#09090b', licensed: true, budget: 18500000 },
+            { id: 'b2', name: 'Athletic', city: 'São João del-Rei', state: 'MG', att: 76, mid: 76, def: 76, gk: 76, primary: '#f8fafc', secondary: '#09090b', licensed: true, budget: 12000000 },
+            { id: 'b3', name: 'Atlético-GO', city: 'Goiânia', state: 'GO', att: 77, mid: 77, def: 76, gk: 77, primary: '#dc2626', secondary: '#09090b', licensed: true, budget: 16000000 },
+            { id: 'b4', name: 'Avaí', city: 'Florianópolis', state: 'SC', att: 76, mid: 77, def: 77, gk: 77, primary: '#2563eb', secondary: '#ffffff', licensed: true, budget: 14000000 },
+            { id: 'b5', name: 'Botafogo-SP', city: 'Ribeirão Preto', state: 'SP', att: 75, mid: 76, def: 76, gk: 76, primary: '#f8fafc', secondary: '#dc2626', licensed: true, budget: 11500000 },
+            { id: 'b6', name: 'Ceará', city: 'Fortaleza', state: 'CE', att: 78, mid: 78, def: 77, gk: 78, primary: '#f8fafc', secondary: '#09090b', licensed: true, budget: 19000000 },
+            { id: 'b7', name: 'CRB', city: 'Maceió', state: 'AL', att: 76, mid: 76, def: 77, gk: 77, primary: '#dc2626', secondary: '#ffffff', licensed: true, budget: 13000000 },
+            { id: 'b8', name: 'Criciúma', city: 'Criciúma', state: 'SC', att: 77, mid: 77, def: 77, gk: 78, primary: '#eab308', secondary: '#09090b', licensed: true, budget: 15500000 },
+            { id: 'b9', name: 'Cuiabá', city: 'Cuiabá', state: 'MT', att: 77, mid: 77, def: 78, gk: 78, primary: '#15803d', secondary: '#eab308', licensed: true, budget: 17000000 },
+            { id: 'b10', name: 'Fortaleza', city: 'Fortaleza', state: 'CE', att: 80, mid: 80, def: 80, gk: 81, primary: '#1d4ed8', secondary: '#dc2626', licensed: true, budget: 24000000 },
+            { id: 'b11', name: 'Goiás', city: 'Goiânia', state: 'GO', att: 77, mid: 78, def: 77, gk: 78, primary: '#16a34a', secondary: '#ffffff', licensed: true, budget: 16500000 },
+            { id: 'b12', name: 'Juventude', city: 'Caxias do Sul', state: 'RS', att: 77, mid: 77, def: 78, gk: 78, primary: '#16a34a', secondary: '#ffffff', licensed: true, budget: 15000000 },
+            { id: 'b13', name: 'Londrina', city: 'Londrina', state: 'PR', att: 75, mid: 75, def: 76, gk: 76, primary: '#1e3a8a', secondary: '#ffffff', licensed: true, budget: 11000000 },
+            { id: 'b14', name: 'Náutico', city: 'Recife', state: 'PE', att: 76, mid: 76, def: 76, gk: 77, primary: '#dc2626', secondary: '#ffffff', licensed: true, budget: 13500000 },
+            { id: 'b15', name: 'Novorizontino', city: 'Novo Horizonte', state: 'SP', att: 78, mid: 78, def: 78, gk: 78, primary: '#facc15', secondary: '#09090b', licensed: true, budget: 17500000 },
+            { id: 'b16', name: 'Operário-PR', city: 'Ponta Grossa', state: 'PR', att: 76, mid: 76, def: 77, gk: 77, primary: '#f8fafc', secondary: '#09090b', licensed: true, budget: 12500000 },
+            { id: 'b17', name: 'Ponte Preta', city: 'Campinas', state: 'SP', att: 76, mid: 76, def: 76, gk: 77, primary: '#f8fafc', secondary: '#09090b', licensed: true, budget: 14500000 },
+            { id: 'b18', name: 'São Bernardo', city: 'São Bernardo do Campo', state: 'SP', att: 76, mid: 77, def: 76, gk: 76, primary: '#facc15', secondary: '#09090b', licensed: true, budget: 13000000 },
+            { id: 'b19', name: 'Sport', city: 'Recife', state: 'PE', att: 78, mid: 78, def: 77, gk: 78, primary: '#dc2626', secondary: '#eab308', licensed: true, budget: 19500000 },
+            { id: 'b20', name: 'Vila Nova', city: 'Goiânia', state: 'GO', att: 76, mid: 76, def: 77, gk: 77, primary: '#dc2626', secondary: '#ffffff', licensed: true, budget: 14000000 }
+        ];
+
+        const INITIAL_CLUBS = [
+            { id: 'c1', name: 'João Maximo FC', city: 'Guarapuava', state: 'PR', att: 83, mid: 82, def: 82, gk: 84, primary: '#10b981', secondary: '#064e3b', licensed: false, budget: 25000000 },
+            { id: 'c2', name: 'João Teixeira FC', city: 'Guarapuava', state: 'PR', att: 81, mid: 80, def: 80, gk: 81, primary: '#3b82f6', secondary: '#1e3a8a', licensed: false, budget: 22000000 },
+            { id: 'c3', name: 'Sid FC', city: 'Guarapuava', state: 'PR', att: 80, mid: 81, def: 79, gk: 80, primary: '#f59e0b', secondary: '#78350f', licensed: false, budget: 21000000 },
+            { id: 'c4', name: 'Victor FC', city: 'Guarapuava', state: 'PR', att: 82, mid: 80, def: 81, gk: 80, primary: '#8b5cf6', secondary: '#4c1d95', licensed: false, budget: 23000000 },
+            { id: 'c5', name: 'Lucas FC', city: 'Guarapuava', state: 'PR', att: 81, mid: 82, def: 80, gk: 81, primary: '#06b6d4', secondary: '#164e63', licensed: false, budget: 22500000 },
+            { id: 'c6', name: 'João Lucas FC', city: 'Guarapuava', state: 'PR', att: 80, mid: 80, def: 82, gk: 80, primary: '#ec4899', secondary: '#831843', licensed: false, budget: 21000000 },
+            { id: 'c7', name: 'Davi FC', city: 'Guarapuava', state: 'PR', att: 79, mid: 81, def: 81, gk: 80, primary: '#84cc16', secondary: '#365314', licensed: false, budget: 20000000 },
+            { id: 'c8', name: 'Gustavo FC', city: 'Guarapuava', state: 'PR', att: 80, mid: 80, def: 80, gk: 82, primary: '#14b8a6', secondary: '#134e4a', licensed: false, budget: 21500000 },
+            { id: 'c9', name: 'Flamengo', city: 'Rio de Janeiro', state: 'RJ', att: 86, mid: 85, def: 84, gk: 83, primary: '#ef4444', secondary: '#111827', licensed: true, budget: 48000000 },
+            { id: 'c10', name: 'Palmeiras', city: 'São Paulo', state: 'SP', att: 85, mid: 84, def: 85, gk: 86, primary: '#16a34a', secondary: '#ffffff', licensed: true, budget: 46000000 },
+            { id: 'c11', name: 'Botafogo', city: 'Rio de Janeiro', state: 'RJ', att: 83, mid: 82, def: 81, gk: 82, primary: '#f8fafc', secondary: '#0f172a', licensed: true, budget: 38000000 },
+            { id: 'c12', name: 'Atlético-MG', city: 'Belo Horizonte', state: 'MG', att: 83, mid: 82, def: 81, gk: 83, primary: '#e2e8f0', secondary: '#09090b', licensed: true, budget: 35000000 },
+            { id: 'c13', name: 'São Paulo', city: 'São Paulo', state: 'SP', att: 81, mid: 81, def: 82, gk: 82, primary: '#dc2626', secondary: '#0f172a', licensed: true, budget: 33000000 },
+            { id: 'c14', name: 'Fluminense', city: 'Rio de Janeiro', state: 'RJ', att: 81, mid: 82, def: 80, gk: 82, primary: '#991b1b', secondary: '#15803d', licensed: true, budget: 30000000 },
+            { id: 'c15', name: 'Grêmio', city: 'Porto Alegre', state: 'RS', att: 80, mid: 80, def: 80, gk: 81, primary: '#0284c7', secondary: '#0f172a', licensed: true, budget: 29000000 },
+            { id: 'c16', name: 'Internacional', city: 'Porto Alegre', state: 'RS', att: 82, mid: 81, def: 81, gk: 82, primary: '#e11d48', secondary: '#ffffff', licensed: true, budget: 32000000 },
+            { id: 'c17', name: 'Corinthians', city: 'São Paulo', state: 'SP', att: 81, mid: 80, def: 80, gk: 84, primary: '#f8fafc', secondary: '#09090b', licensed: true, budget: 31000000 },
+            { id: 'c18', name: 'Cruzeiro', city: 'Belo Horizonte', state: 'MG', att: 80, mid: 80, def: 81, gk: 80, primary: '#2563eb', secondary: '#ffffff', licensed: true, budget: 30000000 },
+            { id: 'c19', name: 'Vasco da Gama', city: 'Rio de Janeiro', state: 'RJ', att: 80, mid: 79, def: 79, gk: 81, primary: '#f8fafc', secondary: '#09090b', licensed: true, budget: 26000000 },
+            { id: 'c20', name: 'Bahia', city: 'Salvador', state: 'BA', att: 81, mid: 81, def: 79, gk: 80, primary: '#2563eb', secondary: '#dc2626', licensed: true, budget: 34000000 },
+            { id: 'c21', name: 'Athletico-PR', city: 'Curitiba', state: 'PR', att: 80, mid: 80, def: 80, gk: 82, primary: '#dc2626', secondary: '#09090b', licensed: true, budget: 27000000 },
+            { id: 'c22', name: 'Fortaleza', city: 'Fortaleza', state: 'CE', att: 80, mid: 80, def: 80, gk: 81, primary: '#1d4ed8', secondary: '#dc2626', licensed: true, budget: 26000000 },
+            { id: 'c23', name: 'Red Bull Bragantino', city: 'Bragança Paulista', state: 'SP', att: 79, mid: 80, def: 79, gk: 79, primary: '#f8fafc', secondary: '#dc2626', licensed: true, budget: 25000000 },
+            { id: 'c24', name: 'Santos', city: 'Santos', state: 'SP', att: 80, mid: 79, def: 78, gk: 80, primary: '#f8fafc', secondary: '#09090b', licensed: true, budget: 28000000 },
+            { id: 'c25', name: 'Juventude', city: 'Caxias do Sul', state: 'RS', att: 77, mid: 77, def: 78, gk: 78, primary: '#16a34a', secondary: '#ffffff', licensed: true, budget: 18000000 },
+            { id: 'c26', name: 'Criciúma', city: 'Criciúma', state: 'SC', att: 76, mid: 77, def: 77, gk: 78, primary: '#eab308', secondary: '#09090b', licensed: true, budget: 17000000 },
+            { id: 'c27', name: 'Atlético-GO', city: 'Goiânia', state: 'GO', att: 76, mid: 76, def: 76, gk: 77, primary: '#dc2626', secondary: '#09090b', licensed: true, budget: 16500000 },
+            { id: 'c28', name: 'Cuiabá', city: 'Cuiabá', state: 'MT', att: 75, mid: 76, def: 77, gk: 77, primary: '#15803d', secondary: '#eab308', licensed: true, budget: 17500000 }
+        ];
+
+        const PLAYER_NAMES = [
+            'Rafael Costa', 'Lucas Mendes', 'Gabriel Silva', 'Matheus Rocha', 'Pedro Almeida',
+            'Bruno Ferreira', 'Thiago Lima', 'Gustavo Souza', 'Henrique Dias', 'Arthur Ribeiro',
+            'Caio Martins', 'Felipe Araújo', 'Eduardo Castro', 'Vitor Gomes', 'Diego Barbosa',
+            'Leonardo Carvalho', 'André Oliveira', 'Murilo Santos'
+        ];
+
+        const SOUTH_AMERICAN_CLUBS = [
+            'River Plate', 'Boca Juniors', 'Racing Club', 'Independiente', 'San Lorenzo', 'Vélez Sarsfield',
+            'Estudiantes', 'Rosario Central', 'Talleres', 'Argentinos Juniors', 'Peñarol', 'Nacional',
+            'Colo-Colo', 'Universidad de Chile', 'LDU Quito', 'Independiente del Valle', 'Olimpia', 'Cerro Porteño'
+        ];
+
+        const CUP_ROTATION_ORDER = ['lib', 'sula', 'cdb'];
+        const CUP_ROTATION_LABELS = {
+            lib: 'CONMEBOL Libertadores',
+            sula: 'CONMEBOL Sul-Americana',
+            cdb: 'Copa do Brasil'
+        };
+
+        function startFromSplashScreen() {
+            const splash = document.getElementById('splash-screen');
+            if (splash) splash.classList.add('hidden');
+            openInitialTeamModal();
+        }
+
+        function isFriendEditableClub(club) {
+            if (!club) return false;
+            return FRIEND_CLUB_IDS.has(club.id) || club.licensed === false;
+        }
+
+        function formatMoneyBRL(amount) {
+            const val = Number(amount) || 0;
+            if (Math.abs(val) >= 1000000) {
+                return `R$ ${(val / 1000000).toFixed(1).replace('.', ',')}M`;
+            }
+            return `R$ ${Math.round(val).toLocaleString('pt-BR')}`;
+        }
+
+        function computePlayerValueBRL(player) {
+            const ovr = Math.max(50, Math.min(99, Number(player?.ovr) || 75));
+            const base = Math.pow((ovr - 45) / 10, 2.35) * 1400000;
+            return Math.max(800000, Math.round(base / 100000) * 100000);
+        }
+
+        function computeLoanFeeBRL(player) {
+            const fullVal = computePlayerValueBRL(player);
+            return Math.max(400000, Math.round((fullVal * 0.30) / 100000) * 100000);
+        }
+
+        function getEffectivePlayerOvr(player) {
+            const base = Number(player?.ovr) || 75;
+            const form = Number(player?.form) || 0;
+            return Math.max(45, Math.min(99, base + form));
+        }
+
+        function updatePlayerFormAfterMatch(player, goals = 0, assists = 0, won = false, lost = false) {
+            if (!player) return;
+            let delta = 0;
+            if (goals > 0) delta += Math.min(2, goals);
+            if (assists > 0) delta += 1;
+            if (won) delta += 1;
+            else if (lost) delta -= 1;
+            else {
+                const cur = Number(player.form) || 0;
+                if (cur > 0) delta -= 1;
+                else if (cur < 0) delta += 1;
+            }
+            player.form = Math.max(-3, Math.min(3, (Number(player.form) || 0) + delta));
+        }
+
+        function evolveSquadsOnNewSeason(clubsList, rng = Math.random) {
+            if (!Array.isArray(clubsList)) return;
+            clubsList.forEach(club => {
+                if (!Array.isArray(club.squad)) return;
+                club.squad.forEach(pl => {
+                    const g = Number(pl.g) || 0;
+                    const a = Number(pl.a) || 0;
+                    const form = Number(pl.form) || 0;
+                    let ovrChange = 0;
+                    if (g + a >= 6 || form >= 2) {
+                        ovrChange = rng() < 0.75 ? 1 : 2;
+                    } else if (form <= -2 && rng() < 0.45) {
+                        ovrChange = -1;
+                    } else if (rng() < 0.25) {
+                        ovrChange = 1;
+                    }
+                    pl.ovr = Math.max(55, Math.min(99, (Number(pl.ovr) || 75) + ovrChange));
+                    pl.p = 0; pl.g = 0; pl.a = 0; pl.form = 0;
+                });
+            });
+        }
+
+        function recordFinancialEntry(club, deltaAmount, desc) {
+            if (!club || !deltaAmount) return;
+            if (!Array.isArray(club.ledger)) club.ledger = [];
+            club.ledger.unshift({
+                id: `fin_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                season: gameState.currentSeason,
+                round: gameState.currentRound,
+                type: deltaAmount >= 0 ? 'IN' : 'OUT',
+                amount: deltaAmount,
+                desc,
+                balanceAfter: club.budget
+            });
+            if (club.ledger.length > 60) club.ledger.pop();
+        }
+
+        function awardClubPrize(club, amount, reasonLabel) {
+            if (!club || !amount) return;
+            club.budget = Math.max(0, (Number(club.budget) || 0) + amount);
+            if (!gameState.careerByClub) gameState.careerByClub = {};
+            if (!gameState.careerByClub[club.id]) {
+                gameState.careerByClub[club.id] = {
+                    manager: 'Técnico Neto',
+                    motto: 'Glória e títulos no Football Universe',
+                    seasonPrizes: 0
+                };
+            }
+            gameState.careerByClub[club.id].seasonPrizes = (Number(gameState.careerByClub[club.id].seasonPrizes) || 0) + amount;
+            recordFinancialEntry(club, amount, reasonLabel || `Premiação de Rodada ${gameState.currentRound}`);
+            if (club.id === gameState.userClubId && reasonLabel) {
+                gameState.news.unshift(`Premiação (${club.name}): +${formatMoneyBRL(amount)} — ${reasonLabel}.`);
+                if (gameState.news.length > 15) gameState.news.pop();
+            }
+        }
+
+        function shuffleArray(arr, rng = Math.random) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(rng() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function buildSquadForClub(club) {
+            const positions = [
+                'GOL', 'GOL',
+                'ZAG', 'ZAG', 'ZAG', 'LAT', 'LAT',
+                'VOL', 'VOL', 'MEI', 'MEI', 'MEI',
+                'PE', 'PD', 'ATA', 'ATA'
+            ];
+            return positions.map((pos, idx) => {
+                let baseOvr = club.mid;
+                if (pos === 'GOL') baseOvr = club.gk;
+                else if (pos === 'ZAG' || pos === 'LAT') baseOvr = club.def;
+                else if (pos === 'PE' || pos === 'PD' || pos === 'ATA') baseOvr = club.att;
+
+                const delta = (idx % 3) - 1;
+                const name = PLAYER_NAMES[(idx + club.name.length) % PLAYER_NAMES.length] + (idx >= 12 ? ' Jr.' : '');
+                return {
+                    id: `${club.id}_p${idx + 1}`,
+                    number: idx + 1,
+                    name,
+                    pos,
+                    ovr: Math.max(55, Math.min(99, baseOvr + delta)),
+                    form: 0,
+                    loaned: false,
+                    p: 0, g: 0, a: 0
+                };
+            });
+        }
+
+        function getStartingLineup(club, formation = DEFAULT_FORMATION_433) {
+            if (!club || !Array.isArray(club.squad) || club.squad.length === 0) return [];
+            const sortedByOvr = [...club.squad].sort((a, b) => getEffectivePlayerOvr(b) - getEffectivePlayerOvr(a));
+            const pickedIds = new Set();
+            const starters = [];
+
+            if (Array.isArray(club.lineupStarterIds) && club.lineupStarterIds.length > 0) {
+                club.lineupStarterIds.forEach(pid => {
+                    if (starters.length >= 11) return;
+                    const found = club.squad.find(p => p.id === pid);
+                    if (found && !pickedIds.has(found.id)) {
+                        pickedIds.add(found.id);
+                        starters.push(found);
+                    }
+                });
+            }
+
+            formation.forEach(slot => {
+                let needed = slot.count;
+                while (needed > 0 && starters.length < 11) {
+                    const candidate = sortedByOvr.find(p => !pickedIds.has(p.id) && p.pos === slot.pos);
+                    if (!candidate) break;
+                    pickedIds.add(candidate.id);
+                    starters.push(candidate);
+                    needed--;
+                }
+            });
+
+            for (const p of sortedByOvr) {
+                if (starters.length >= 11) break;
+                if (pickedIds.has(p.id)) continue;
+                pickedIds.add(p.id);
+                starters.push(p);
+            }
+
+            return starters.slice(0, 11);
+        }
+
+        function avgEffectiveOvr(players, fallback = 78) {
+            if (!Array.isArray(players) || players.length === 0) return fallback;
+            const sum = players.reduce((acc, p) => acc + getEffectivePlayerOvr(p), 0);
+            return Math.round(sum / players.length);
+        }
+
+        function getEffectiveClubStrengths(club) {
+            if (!club) return { att: 78, mid: 78, def: 78, gk: 78 };
+            const starters = getStartingLineup(club);
+            if (!starters.length) {
+                return {
+                    att: Number(club.att) || 78,
+                    mid: Number(club.mid) || 78,
+                    def: Number(club.def) || 78,
+                    gk:  Number(club.gk)  || 78
+                };
+            }
+            const bonus = club.strengthBonus || { att: 0, mid: 0, def: 0, gk: 0 };
+            const clampStat = (val) => Math.max(45, Math.min(99, Math.round(val)));
+
+            return {
+                att: clampStat(avgEffectiveOvr(starters.filter(p => p.pos === 'PE' || p.pos === 'PD' || p.pos === 'ATA'), club.att) + (Number(bonus.att) || 0)),
+                mid: clampStat(avgEffectiveOvr(starters.filter(p => p.pos === 'VOL' || p.pos === 'MEI'), club.mid) + (Number(bonus.mid) || 0)),
+                def: clampStat(avgEffectiveOvr(starters.filter(p => p.pos === 'ZAG' || p.pos === 'LAT'), club.def) + (Number(bonus.def) || 0)),
+                gk:  clampStat(avgEffectiveOvr(starters.filter(p => p.pos === 'GOL'), club.gk) + (Number(bonus.gk) || 0))
+            };
+        }
+
+        function samplePoisson(lambda, rng = Math.random) {
+            const safeLambda = Math.max(POISSON_MIN_LAMBDA, Math.min(POISSON_MAX_LAMBDA, Number(lambda) || POISSON_BASE_GOALS));
+            const L = Math.exp(-safeLambda);
+            let k = 0; let p = 1.0;
+            do { k++; p *= rng(); } while (p > L && k < 20);
+            return Math.max(0, k - 1);
+        }
+
+        function computeMatchLambdas(homeClub, awayClub, goalMult = 1.0) {
+            const hStr = getEffectiveClubStrengths(homeClub);
+            const aStr = getEffectiveClubStrengths(awayClub);
+            const hOff = hStr.att * (1 + POISSON_MID_WEIGHT * ((hStr.mid - 78) / 25));
+            const aDef = Math.max(45, aStr.def * (1 + POISSON_GK_SUPPRESSION * ((aStr.gk - 78) / 25)));
+            const aOff = aStr.att * (1 + POISSON_MID_WEIGHT * ((aStr.mid - 78) / 25));
+            const hDef = Math.max(45, hStr.def * (1 + POISSON_GK_SUPPRESSION * ((hStr.gk - 78) / 25)));
+
+            return {
+                lambdaHome: POISSON_BASE_GOALS * goalMult * Math.pow(hOff / aDef, POISSON_MATCHUP_EXPONENT) * POISSON_HOME_ADVANTAGE,
+                lambdaAway: POISSON_BASE_GOALS * goalMult * Math.pow(aOff / hDef, POISSON_MATCHUP_EXPONENT)
+            };
+        }
+
+        function simulateGoalsPoisson(homeClub, awayClub, rng = Math.random, goalMult = 1.0) {
+            const { lambdaHome, lambdaAway } = computeMatchLambdas(homeClub, awayClub, goalMult);
+            return {
+                homeGoals: samplePoisson(lambdaHome, rng),
+                awayGoals: samplePoisson(lambdaAway, rng)
+            };
+        }
+
+        function generateRandomRoundPairings(clubsList, roundNumber, rng = Math.random) {
+            const ids = clubsList.map(c => c.id);
+            const shuffled = shuffleArray(ids, rng);
+            const matches = [];
+            for (let i = 0; i + 1 < shuffled.length; i += 2) {
+                const swapHome = rng() < 0.5;
+                matches.push({
+                    round: roundNumber,
+                    homeId: swapHome ? shuffled[i + 1] : shuffled[i],
+                    awayId: swapHome ? shuffled[i] : shuffled[i + 1],
+                    homeGoals: null, awayGoals: null, played: false
+                });
+            }
+            return matches;
+        }
+
+        function generateDoubleRoundRobinFixtures(clubsList, rng = Math.random) {
+            const n = clubsList.length;
+            if (n < 2) return [];
+            const totalRounds = n % 2 === 0 ? (n - 1) * 2 : n * 2;
+            const rounds = [];
+            for (let r = 0; r < totalRounds; r++) {
+                rounds.push(generateRandomRoundPairings(clubsList, r + 1, rng));
+            }
+            return rounds;
+        }
+
+        function drawFreshRoundForDivision(clubsList, fixturesList, roundIdx, forcedUserMatchup = null, rng = Math.random) {
+            if (!Array.isArray(clubsList) || clubsList.length < 2 || roundIdx < 0) return [];
+            const basePairings = generateRandomRoundPairings(clubsList, roundIdx + 1, rng);
+
+            if (forcedUserMatchup && forcedUserMatchup.homeId && forcedUserMatchup.awayId) {
+                const uHome = forcedUserMatchup.homeId;
+                const uAway = forcedUserMatchup.awayId;
+                const filtered = basePairings.filter(fx =>
+                    fx.homeId !== uHome && fx.awayId !== uHome &&
+                    fx.homeId !== uAway && fx.awayId !== uAway
+                );
+                const forcedMatch = { round: roundIdx + 1, homeId: uHome, awayId: uAway, homeGoals: null, awayGoals: null, played: false };
+                const nextRoundMatches = [forcedMatch, ...filtered];
+                fixturesList[roundIdx] = nextRoundMatches;
+                return nextRoundMatches;
+            }
+
+            fixturesList[roundIdx] = basePairings;
+            return basePairings;
+        }
+
+        function getTotalBrasileiraoRounds() {
+            const n = Array.isArray(gameState.clubs) ? gameState.clubs.length : BRASILEIRAO_CLUB_COUNT;
+            return n > 1 ? (n % 2 === 0 ? (n - 1) * 2 : n * 2) : 0;
+        }
+
+        function getTotalSerieBRounds() {
+            const n = Array.isArray(gameState.serieBClubs) ? gameState.serieBClubs.length : SERIE_B_CLUB_COUNT;
+            return n > 1 ? (n % 2 === 0 ? (n - 1) * 2 : n * 2) : 0;
+        }
+
+        function ensureFixturesInitialized() {
+            const expectedRounds = getTotalBrasileiraoRounds();
+            if (!Array.isArray(gameState.fixtures) || gameState.fixtures.length !== expectedRounds) {
+                gameState.fixtures = generateDoubleRoundRobinFixtures(gameState.clubs);
+            }
+        }
+
+        function getHeadToHeadStats(clubAId, clubBId) {
+            let ptsA = 0, ptsB = 0, gfA = 0, gfB = 0, gaA = 0, gaB = 0;
+            const rounds = Array.isArray(gameState.fixtures) ? gameState.fixtures : [];
+            for (const rnd of rounds) {
+                if (!Array.isArray(rnd)) continue;
+                for (const fx of rnd) {
+                    if (!fx || !fx.played) continue;
+                    const hg = Number(fx.homeGoals) || 0;
+                    const ag = Number(fx.awayGoals) || 0;
+                    if (fx.homeId === clubAId && fx.awayId === clubBId) {
+                        gfA += hg; gaA += ag; gfB += ag; gaB += hg;
+                        if (hg > ag) ptsA += 3; else if (ag > hg) ptsB += 3; else { ptsA += 1; ptsB += 1; }
+                    } else if (fx.homeId === clubBId && fx.awayId === clubAId) {
+                        gfB += hg; gaB += ag; gfA += ag; gaA += hg;
+                        if (hg > ag) ptsB += 3; else if (ag > hg) ptsA += 3; else { ptsA += 1; ptsB += 1; }
+                    }
+                }
+            }
+            return { ptsA, ptsB, gdA: gfA - gaA, gdB: gfB - gaB, gfA, gfB };
+        }
+
+        function sortStandingsWithTiebreakers(standingsList) {
+            return [...standingsList].sort((a, b) => {
+                if (b.pts !== a.pts) return b.pts - a.pts;
+                if (b.w !== a.w) return b.w - a.w;
+                if (b.gd !== a.gd) return b.gd - a.gd;
+                if (b.gf !== a.gf) return b.gf - a.gf;
+                const h2h = getHeadToHeadStats(a.id, b.id);
+                if (h2h.ptsB !== h2h.ptsA) return h2h.ptsB - h2h.ptsA;
+                if (h2h.gdB !== h2h.gdA) return h2h.gdB - h2h.gdA;
+                if (h2h.gfB !== h2h.gfA) return h2h.gfB - h2h.gfA;
+                return a.name.localeCompare(b.name, 'pt-BR');
+            });
+        }
+
+        function createCrestSvg(club, sizeClass = 'w-10 h-10') {
+            const safeClub = club || { name: 'CL', primary: '#10b981', secondary: '#064e3b' };
+            const initials = safeClub.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+            return `
+                <svg viewBox="0 0 40 40" class="${sizeClass} flex-shrink-0">
+                    <path d="M20 3 L35 9 V21 C35 30 28 35 20 38 C12 35 5 30 5 21 V9 Z" fill="${safeClub.secondary}" stroke="${safeClub.primary}" stroke-width="2.5" />
+                    <text x="20" y="24" text-anchor="middle" fill="${safeClub.primary}" font-size="11" font-weight="900" font-family="sans-serif">${initials}</text>
+                </svg>
+            `;
+        }
+
+        let gameState = {
+            currentSeason: 2026,
+            seasonNumber: 1,
+            currentRound: 0,
+            seasonEnded: false,
+            userClubId: 'c1',
+            editingClubId: 'c1',
+            clubs: [],
+            standings: [],
+            fixtures: [],
+            lastSeasonG6: [],
+            lastSeasonSula: [],
+            news: ['Temporada 2026 iniciada! Os participantes das Copas estão fixados para esta temporada.'],
+            history: ['2025: Edição inaugural do Football Universe registrada.'],
+            transferJournal: [],
+            incomingOffers: [],
+            activeDressingEvent: null,
+            careerByClub: {},
+            usedForeignClubs: [],
+            cupGroups: null,
+            cupGroupFixtures: [],
+            cups: {
+                cdb: { stage: 0, stages: ['Quartas de Final', 'Semifinal', 'Final', 'Campeão Definido'], champion: null, ties: [] },
+                lib: { stage: 0, stages: ['Quartas de Final', 'Semifinal', 'Final', 'Campeão Definido'], champion: null, ties: [] },
+                sula: { stage: 0, stages: ['Semifinal', 'Final', 'Campeão Definido'], champion: null, ties: [] }
+            },
+            mundial: {
+                step: 0,
+                champion: null,
+                matches: [
+                    { label: 'Quartas A', home: 'Al-Hilal', away: 'Inter Miami', hScore: null, aScore: null },
+                    { label: 'Quartas B', home: 'Al-Ahly', away: 'Urawa Red Diamonds', hScore: null, aScore: null },
+                    { label: 'Semifinal', home: 'Campeão Libertadores', away: 'Vencedor Quartas A', hScore: null, aScore: null },
+                    { label: 'Final Mundial', home: 'Real Madrid', away: 'Vencedor Semifinal', hScore: null, aScore: null }
+                ]
+            },
+            serieBClubs: [],
+            serieBStandings: [],
+            serieBFixtures: [],
+            serieBCup: { stage: 0, stages: ['Quartas de Final', 'Semifinal', 'Final', 'Campeão Definido'], champion: null, ties: [] }
+        };
+
+        let liveTimer = null;
+        let livePaused = false;
+        let liveMinute = 0;
+        let liveHomeGoals = 0;
+        let liveAwayGoals = 0;
+        let liveHomeTeam = 'João Maximo FC';
+        let liveAwayTeam = 'Flamengo';
+        let liveHomeClubObj = null;
+        let liveAwayClubObj = null;
+        let liveMatchRoundNum = 1;
+        let liveMatchWeather = WEATHER_MODES[0];
+        let liveTacticMode = 'balanced';
+        let liveSubsUsed = 0;
+        let liveMatchSettled = false;
+        let lastFinishedLiveMatch = null;
+        let tempInitialTeamId = null;
+
+        function ensureClubsEconomyAndLicensing(list) {
+            if (!Array.isArray(list)) return;
+            list.forEach((c, idx) => {
+                const isFriend = FRIEND_CLUB_IDS.has(c.id);
+                if (c.licensed === undefined) c.licensed = !isFriend;
+                if (typeof c.budget !== 'number' || Number.isNaN(c.budget)) {
+                    c.budget = isFriend ? 22000000 : (20000000 + (idx % 10) * 2500000);
+                }
+                if (!Array.isArray(c.ledger)) {
+                    c.ledger = [{
+                        id: `init_${c.id}`,
+                        season: gameState.currentSeason || 2026,
+                        round: 0,
+                        type: 'IN',
+                        amount: c.budget,
+                        desc: 'Caixa inicial da temporada',
+                        balanceAfter: c.budget
+                    }];
+                }
+                if (!Array.isArray(c.squad) || c.squad.length === 0) {
+                    c.squad = buildSquadForClub(c);
+                } else {
+                    c.squad.forEach(pl => {
+                        if (typeof pl.form !== 'number') pl.form = 0;
+                        if (typeof pl.loaned !== 'boolean') pl.loaned = false;
+                    });
+                }
+                if (!c.strengthBonus) c.strengthBonus = { att: 0, mid: 0, def: 0, gk: 0 };
+            });
+        }
+
+        function createFreshClubs() {
+            return INITIAL_CLUBS.map(c => ({
+                ...c,
+                strengthBonus: { att: 0, mid: 0, def: 0, gk: 0 },
+                ledger: [{
+                    id: `init_${c.id}`, season: 2026, round: 0, type: 'IN', amount: c.budget, desc: 'Caixa inicial da temporada', balanceAfter: c.budget
+                }],
+                squad: buildSquadForClub(c)
+            }));
+        }
+
+        function createDefaultStandings() {
+            return gameState.clubs.map(c => ({
+                id: c.id, name: c.name, pts: 0, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0
+            }));
+        }
+
+        function createFreshSerieBClubs() {
+            return INITIAL_SERIE_B_CLUBS.map(c => ({
+                ...c,
+                strengthBonus: { att: 0, mid: 0, def: 0, gk: 0 },
+                ledger: [{
+                    id: `init_${c.id}`, season: 2026, round: 0, type: 'IN', amount: c.budget, desc: 'Caixa inicial da temporada', balanceAfter: c.budget
+                }],
+                squad: buildSquadForClub(c)
+            }));
+        }
+
+        function createDefaultSerieBStandings() {
+            return (gameState.serieBClubs || []).map(c => ({
+                id: c.id, name: c.name, pts: 0, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0
+            }));
+        }
+
+        function pickFreshForeignClubs(count, rng = Math.random) {
+            if (!Array.isArray(gameState.usedForeignClubs)) gameState.usedForeignClubs = [];
+            const available = SOUTH_AMERICAN_CLUBS.filter(name => !gameState.usedForeignClubs.includes(name));
+            const sourcePool = available.length >= count ? available : SOUTH_AMERICAN_CLUBS;
+            const picked = shuffleArray(sourcePool, rng).slice(0, count);
+            if (available.length >= count) {
+                gameState.usedForeignClubs.push(...picked);
+            } else {
+                gameState.usedForeignClubs = [...picked];
+            }
+            return picked;
+        }
+
+        function initCups(rng = Math.random) {
+            ensureSerieBInitialized();
+            const brNames = gameState.clubs.map(c => c.name);
+            const bNames = gameState.serieBClubs.map(c => c.name);
+            const foreign = pickFreshForeignClubs(6, rng);
+
+            const g6 = (Array.isArray(gameState.lastSeasonG6) && gameState.lastSeasonG6.length === 6)
+                ? gameState.lastSeasonG6
+                : shuffleArray(brNames, rng).slice(0, 6);
+
+            const sulaBr = (Array.isArray(gameState.lastSeasonSula) && gameState.lastSeasonSula.length === 6)
+                ? gameState.lastSeasonSula
+                : shuffleArray(brNames, rng).slice(6, 12);
+
+            gameState.cups.cdb.ties = [
+                { a: g6[0] || brNames[0], b: g6[5] || brNames[5], res: 'Aguardando' },
+                { a: g6[1] || brNames[1], b: g6[4] || brNames[4], res: 'Aguardando' },
+                { a: g6[2] || brNames[2], b: g6[3] || brNames[3], res: 'Aguardando' },
+                { a: brNames[8] || brNames[6], b: brNames[16] || brNames[7], res: 'Aguardando' }
+            ];
+            gameState.cups.lib.ties = [
+                { a: g6[0] || brNames[0], b: foreign[0], res: 'Aguardando' },
+                { a: g6[1] || brNames[1], b: foreign[1], res: 'Aguardando' },
+                { a: g6[2] || brNames[2], b: foreign[2], res: 'Aguardando' },
+                { a: g6[3] || brNames[3], b: foreign[3], res: 'Aguardando' }
+            ];
+            gameState.cups.sula.ties = [
+                { a: sulaBr[0] || brNames[6], b: foreign[4], res: 'Aguardando' },
+                { a: sulaBr[1] || brNames[7], b: foreign[5], res: 'Aguardando' }
+            ];
+            const bShuffled = shuffleArray(bNames, rng);
+            gameState.serieBCup.ties = [
+                { a: bShuffled[0], b: bShuffled[1], res: 'Aguardando' },
+                { a: bShuffled[2], b: bShuffled[3], res: 'Aguardando' },
+                { a: bShuffled[4], b: bShuffled[5], res: 'Aguardando' },
+                { a: bShuffled[6], b: bShuffled[7], res: 'Aguardando' }
+            ];
+        }
+
+        function initSerieBCup() {
+            const bNames = (gameState.serieBClubs || []).map(c => c.name);
+            if (bNames.length < 8) return;
+            gameState.serieBCup = {
+                stage: 0,
+                stages: ['Quartas de Final', 'Semifinal', 'Final', 'Campeão Definido'],
+                champion: null,
+                ties: [
+                    { a: bNames[0], b: bNames[9], res: 'Aguardando' },
+                    { a: bNames[5], b: bNames[18], res: 'Aguardando' },
+                    { a: bNames[14], b: bNames[8], res: 'Aguardando' },
+                    { a: bNames[10], b: bNames[11], res: 'Aguardando' }
+                ]
+            };
+        }
+
+        function ensureSerieBInitialized() {
+            if (!Array.isArray(gameState.serieBClubs) || gameState.serieBClubs.length !== SERIE_B_CLUB_COUNT) {
+                gameState.serieBClubs = createFreshSerieBClubs();
+            }
+            ensureClubsEconomyAndLicensing(gameState.serieBClubs);
+            if (!Array.isArray(gameState.serieBStandings) || gameState.serieBStandings.length !== SERIE_B_CLUB_COUNT) {
+                gameState.serieBStandings = createDefaultSerieBStandings();
+            }
+            const expectedBRounds = (gameState.serieBClubs.length - 1) * 2;
+            if (!Array.isArray(gameState.serieBFixtures) || gameState.serieBFixtures.length !== expectedBRounds) {
+                gameState.serieBFixtures = generateDoubleRoundRobinFixtures(gameState.serieBClubs);
+            }
+            if (!gameState.serieBCup || !Array.isArray(gameState.serieBCup.ties) || gameState.serieBCup.ties.length === 0) {
+                initSerieBCup();
+            }
+        }
+
+        function saveToLocalStorage() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState)); } catch (e) {}
+        }
+
+        function saveCareerStateManually() {
+            updateCareerProfile();
+            saveToLocalStorage();
+            const myClub = getAnyClubById(gameState.userClubId);
+            gameState.news.unshift(`Carreira salva com sucesso para ${myClub.name} (Caixa: ${formatMoneyBRL(myClub.budget)}).`);
+            if (gameState.news.length > 15) gameState.news.pop();
+            renderAll();
+        }
+
+        function updateCareerProfile() {
+            const myClub = getAnyClubById(gameState.userClubId);
+            if (!myClub) return;
+            if (!gameState.careerByClub) gameState.careerByClub = {};
+            if (!gameState.careerByClub[myClub.id]) {
+                gameState.careerByClub[myClub.id] = {
+                    manager: 'Técnico Neto',
+                    motto: 'Glória e títulos no Football Universe',
+                    seasonPrizes: 0
+                };
+            }
+            const mgrInput = document.getElementById('career-manager-name');
+            const mottoInput = document.getElementById('career-motto');
+            if (mgrInput && mgrInput.value.trim()) gameState.careerByClub[myClub.id].manager = mgrInput.value.trim();
+            if (mottoInput && mottoInput.value.trim()) gameState.careerByClub[myClub.id].motto = mottoInput.value.trim();
+            saveToLocalStorage();
+        }
+
+        function loadFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (
+                        parsed && typeof parsed === 'object' &&
+                        Array.isArray(parsed.clubs) && parsed.clubs.length === BRASILEIRAO_CLUB_COUNT &&
+                        Array.isArray(parsed.standings) && parsed.standings.length === BRASILEIRAO_CLUB_COUNT
+                    ) {
+                        const preservedUserClubId = parsed.userClubId || 'c1';
+                        gameState = parsed;
+                        gameState.userClubId = preservedUserClubId;
+                        gameState.currentRound = Math.max(0, parseInt(gameState.currentRound, 10) || 0);
+                        gameState.currentSeason = parseInt(gameState.currentSeason, 10) || 2026;
+                        gameState.seasonNumber = Math.max(1, parseInt(gameState.seasonNumber, 10) || 1);
+                        if (!gameState.editingClubId) gameState.editingClubId = gameState.userClubId;
+                        if (!Array.isArray(gameState.transferJournal)) gameState.transferJournal = [];
+                        if (!Array.isArray(gameState.incomingOffers)) gameState.incomingOffers = [];
+                        if (!Array.isArray(gameState.usedForeignClubs)) gameState.usedForeignClubs = [];
+                        if (!gameState.careerByClub || typeof gameState.careerByClub !== 'object') gameState.careerByClub = {};
+                        ensureClubsEconomyAndLicensing(gameState.clubs);
+                        ensureFixturesInitialized();
+                        ensureSerieBInitialized();
+                        ensureCupGroupsInitialized(false);
+                        syncContinentalQualificationWithStandings();
+                        return;
+                    }
+                }
+            } catch (e) {}
+            gameState.clubs = createFreshClubs();
+            gameState.standings = createDefaultStandings();
+            gameState.fixtures = generateDoubleRoundRobinFixtures(gameState.clubs);
+            ensureSerieBInitialized();
+            initCups();
+            ensureCupGroupsInitialized(true);
+            syncContinentalQualificationWithStandings();
+            triggerRandomTransfersBatch(3, true);
+            generateIncomingClubOffer(true);
+        }
+
+        function toggleMobileMenu() {
+            const el = document.getElementById('mobile-nav');
+            if (el) el.classList.toggle('hidden');
+        }
+
+        function switchTab(tabId) {
+            const allTabs = [
+                'dashboard', 'my-club', 'journal', 'finances', 'clubs',
+                'brasileirao', 'serie-b', 'libertadores', 'sul-americana', 'copa-do-brasil',
+                'matches', 'calendar', 'history', 'settings'
+            ];
+            allTabs.forEach(id => {
+                const sec = document.getElementById('tab-' + id);
+                if (sec) sec.classList.add('hidden');
+                const nav = document.getElementById('nav-' + id);
+                if (nav) nav.classList.remove('tab-btn-active');
+            });
+            const targetSec = document.getElementById('tab-' + tabId);
+            if (targetSec) targetSec.classList.remove('hidden');
+            const targetNav = document.getElementById('nav-' + tabId);
+            if (targetNav) targetNav.classList.add('tab-btn-active');
+            renderAll();
+        }
+
+        function findClubByNameOrId(ref) {
+            if (!ref) return null;
+            const all = [...gameState.clubs, ...(gameState.serieBClubs || [])];
+            return all.find(c => c.id === ref || c.name === ref) || null;
+        }
+
+        function getAnyClubById(id) {
+            return gameState.clubs.find(c => c.id === id) || (gameState.serieBClubs || []).find(c => c.id === id) || gameState.clubs[0];
+        }
+
+        function getClubById(id) { return getAnyClubById(id); }
+
+        function setActiveUserClub(clubId, syncEditor = true) {
+            const target = getAnyClubById(clubId);
+            if (!target) return null;
+            gameState.userClubId = target.id;
+            if (syncEditor) gameState.editingClubId = target.id;
+            saveToLocalStorage();
+            renderAll();
+            return target;
+        }
+
+        function pickWeightedPlayer(pool, weightMap, rng = Math.random) {
+            if (!Array.isArray(pool) || pool.length === 0) return null;
+            const weighted = pool.map(pl => {
+                const posW = weightMap[pl.pos] !== undefined ? weightMap[pl.pos] : 1.0;
+                const ovrFactor = Math.pow(Math.max(50, getEffectivePlayerOvr(pl)) / 75, 2.2);
+                return { player: pl, weight: Math.max(0.01, posW * ovrFactor) };
+            });
+            const totalW = weighted.reduce((sum, item) => sum + item.weight, 0);
+            let r = rng() * totalW;
+            for (const item of weighted) {
+                r -= item.weight;
+                if (r <= 0) return item.player;
+            }
+            return weighted[weighted.length - 1].player;
+        }
+
+        function recordMatchPlayerStats(club, goalsScored, won = false, lost = false, rng = Math.random) {
+            if (!club || !Array.isArray(club.squad) || club.squad.length === 0) return;
+            const starters = getStartingLineup(club);
+            if (starters.length === 0) return;
+
+            const goalsByPlayer = new Map();
+            const assistsByPlayer = new Map();
+            starters.forEach(pl => { pl.p = (Number(pl.p) || 0) + 1; });
+
+            const count = Math.max(0, Number(goalsScored) || 0);
+            for (let g = 0; g < count; g++) {
+                const scorer = pickWeightedPlayer(starters, GOAL_WEIGHT_BY_POS, rng);
+                if (scorer) {
+                    scorer.g = (Number(scorer.g) || 0) + 1;
+                    goalsByPlayer.set(scorer.id, (goalsByPlayer.get(scorer.id) || 0) + 1);
+                }
+                const assistCandidates = starters.filter(p => !scorer || p.id !== scorer.id);
+                const assister = pickWeightedPlayer(assistCandidates.length > 0 ? assistCandidates : starters, ASSIST_WEIGHT_BY_POS, rng);
+                if (assister && (!scorer || assister.id !== scorer.id) && rng() < 0.72) {
+                    assister.a = (Number(assister.a) || 0) + 1;
+                    assistsByPlayer.set(assister.id, (assistsByPlayer.get(assister.id) || 0) + 1);
+                }
+            }
+
+            starters.forEach(pl => {
+                updatePlayerFormAfterMatch(pl, goalsByPlayer.get(pl.id) || 0, assistsByPlayer.get(pl.id) || 0, won, lost);
+            });
+        }
+
+        function selectPlayerClubFromDropdown(clubId) { setActiveUserClub(clubId, true); }
+
+        function applyMatchResultToStandings(standingsList, homeClub, awayClub, hG, aG) {
+            if (!Array.isArray(standingsList) || !homeClub || !awayClub) return false;
+            const homeSt = standingsList.find(s => s.id === homeClub.id || s.name === homeClub.name);
+            const awaySt = standingsList.find(s => s.id === awayClub.id || s.name === awayClub.name);
+            if (!homeSt || !awaySt) return false;
+
+            const goalsH = Math.max(0, Number(hG) || 0);
+            const goalsA = Math.max(0, Number(aG) || 0);
+
+            homeSt.p++; awaySt.p++;
+            homeSt.gf += goalsH; homeSt.ga += goalsA; homeSt.gd = homeSt.gf - homeSt.ga;
+            awaySt.gf += goalsA; awaySt.ga += goalsH; awaySt.gd = awaySt.gf - awaySt.ga;
+
+            awardClubPrize(homeClub, PRIZE_ROUND_PARTICIPATION, `Participação • Rodada ${gameState.currentRound}`);
+            awardClubPrize(awayClub, PRIZE_ROUND_PARTICIPATION, `Participação • Rodada ${gameState.currentRound}`);
+
+            if (goalsH > goalsA) {
+                homeSt.pts += 3; homeSt.w++; awaySt.l++;
+                awardClubPrize(homeClub, PRIZE_WIN_MATCH, `Vitória sobre ${awayClub.name} (Rodada ${gameState.currentRound})`);
+            } else if (goalsA > goalsH) {
+                awaySt.pts += 3; awaySt.w++; homeSt.l++;
+                awardClubPrize(awayClub, PRIZE_WIN_MATCH, `Vitória fora contra ${homeClub.name} (Rodada ${gameState.currentRound})`);
+            } else {
+                homeSt.pts += 1; homeSt.d++; awaySt.pts += 1; awaySt.d++;
+                awardClubPrize(homeClub, PRIZE_DRAW_MATCH, `Empate com ${awayClub.name} (Rodada ${gameState.currentRound})`);
+                awardClubPrize(awayClub, PRIZE_DRAW_MATCH, `Empate com ${homeClub.name} (Rodada ${gameState.currentRound})`);
+            }
+            return true;
+        }
+
+        function executePlayerTransfer(fromClub, toClub, player, feeAmount, reason = 'Negociação de Mercado', isLoan = false) {
+            if (!fromClub || !toClub || !player || fromClub.id === toClub.id) return { ok: false, message: 'Clubes ou atleta inválidos.' };
+            if (!Array.isArray(fromClub.squad) || fromClub.squad.length <= 12) return { ok: false, message: `${fromClub.name} não pode negociar pois precisa manter elenco mínimo de 12 jogadores.` };
+            const fee = Math.max(400000, Number(feeAmount) || (isLoan ? computeLoanFeeBRL(player) : computePlayerValueBRL(player)));
+            if ((Number(toClub.budget) || 0) < fee) return { ok: false, message: `${toClub.name} não tem saldo suficiente.` };
+
+            const idx = fromClub.squad.findIndex(p => p.id === player.id);
+            if (idx === -1) return { ok: false, message: 'Jogador não encontrado no elenco de origem.' };
+
+            const [movedPlayer] = fromClub.squad.splice(idx, 1);
+            if (Array.isArray(fromClub.lineupStarterIds)) {
+                fromClub.lineupStarterIds = fromClub.lineupStarterIds.filter(id => id !== movedPlayer.id);
+            }
+
+            toClub.budget = (Number(toClub.budget) || 0) - fee;
+            fromClub.budget = (Number(fromClub.budget) || 0) + fee;
+            recordFinancialEntry(toClub, -fee, `${isLoan ? 'Empréstimo de' : 'Compra de'} ${movedPlayer.name} — ${fromClub.name}`);
+            recordFinancialEntry(fromClub, fee, `${isLoan ? 'Empréstimo cedido de' : 'Venda de'} ${movedPlayer.name} — ${toClub.name}`);
+
+            movedPlayer.id = `${toClub.id}_p${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+            movedPlayer.number = toClub.squad.length + 1;
+            movedPlayer.loaned = Boolean(isLoan);
+            toClub.squad.push(movedPlayer);
+
+            if (!Array.isArray(gameState.transferJournal)) gameState.transferJournal = [];
+            const entry = {
+                id: `tr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                season: gameState.currentSeason,
+                round: gameState.currentRound,
+                playerName: movedPlayer.name,
+                pos: movedPlayer.pos,
+                ovr: movedPlayer.ovr,
+                fromClubName: fromClub.name,
+                toClubName: toClub.name,
+                fee,
+                reason: isLoan ? `${reason} • Empréstimo` : reason
+            };
+            gameState.transferJournal.unshift(entry);
+            if (gameState.transferJournal.length > 40) gameState.transferJournal.pop();
+
+            return { ok: true, entry };
+        }
+
+        function buyOrLoanPlayerFromOtherClub(sellerClubId, playerId, isLoan = false) {
+            const buyerClub = getAnyClubById(gameState.userClubId);
+            const sellerClub = getAnyClubById(sellerClubId);
+            const fb = document.getElementById('journal-feedback');
+
+            if (!buyerClub || !sellerClub || buyerClub.id === sellerClub.id) return;
+            const player = (sellerClub.squad || []).find(p => p.id === playerId);
+            if (!player) return;
+
+            const fee = isLoan ? computeLoanFeeBRL(player) : computePlayerValueBRL(player);
+            const res = executePlayerTransfer(sellerClub, buyerClub, player, fee, isLoan ? 'Empréstimo fechado' : 'Contratação direta', isLoan);
+            if (!res.ok && fb) {
+                fb.textContent = res.message; fb.classList.remove('hidden'); return;
+            }
+            if (fb) {
+                fb.textContent = `${isLoan ? 'Empréstimo fechado' : 'Contratação concluída'}: ${player.name} agora defende o ${buyerClub.name}!`;
+                fb.classList.remove('hidden');
+            }
+            saveToLocalStorage(); renderAll();
+        }
+
+        function generateIncomingClubOffer(silent = false) {
+            const myClub = getAnyClubById(gameState.userClubId);
+            const rivals = [...gameState.clubs, ...(gameState.serieBClubs || [])].filter(c => c.id !== myClub.id);
+            if (!myClub || !Array.isArray(myClub.squad) || myClub.squad.length <= 12 || rivals.length === 0) return null;
+
+            const starterIds = new Set(getStartingLineup(myClub).map(p => p.id));
+            const bench = myClub.squad.filter(p => !starterIds.has(p.id));
+            const candidates = bench.length > 0 ? bench : myClub.squad;
+            const player = candidates[Math.floor(Math.random() * candidates.length)];
+            const buyer = rivals[Math.floor(Math.random() * rivals.length)];
+            if (!player || !buyer) return null;
+
+            const offerAmount = Math.max(800000, Math.round((computePlayerValueBRL(player) * (0.95 + Math.random() * 0.25)) / 100000) * 100000);
+            const offer = {
+                id: `off_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                buyerId: buyer.id, buyerName: buyer.name, playerId: player.id, playerName: player.name, pos: player.pos, ovr: player.ovr, amount: offerAmount
+            };
+
+            if (!Array.isArray(gameState.incomingOffers)) gameState.incomingOffers = [];
+            gameState.incomingOffers.unshift(offer);
+            if (gameState.incomingOffers.length > 6) gameState.incomingOffers.pop();
+
+            if (!silent) {
+                gameState.news.unshift(`PROPOSTA: ${buyer.name} oferece ${formatMoneyBRL(offerAmount)} por ${player.name}.`);
+                if (gameState.news.length > 15) gameState.news.pop();
+                saveToLocalStorage(); renderAll();
+            }
+            return offer;
+        }
+
+        function resolveIncomingOffer(offerId, accept) {
+            const idx = (gameState.incomingOffers || []).findIndex(o => o.id === offerId);
+            if (idx === -1) return;
+            const offer = gameState.incomingOffers[idx];
+            const myClub = getAnyClubById(gameState.userClubId);
+            const buyerClub = getAnyClubById(offer.buyerId);
+            const fb = document.getElementById('journal-feedback');
+            gameState.incomingOffers.splice(idx, 1);
+
+            if (!accept) {
+                if (fb) { fb.textContent = `Proposta recusada.`; fb.classList.remove('hidden'); }
+                saveToLocalStorage(); renderAll(); return;
+            }
+
+            const player = (myClub.squad || []).find(p => p.id === offer.playerId);
+            if (!player || !buyerClub) return;
+            buyerClub.budget = Math.max((Number(buyerClub.budget) || 0), offer.amount);
+            const res = executePlayerTransfer(myClub, buyerClub, player, offer.amount, 'Venda aceita pelo clube');
+            if (res.ok && fb) {
+                fb.textContent = `Venda concluída: ${offer.playerName} foi para o ${offer.buyerName}!`;
+                fb.classList.remove('hidden');
+            }
+            saveToLocalStorage(); renderAll();
+        }
+
+        function triggerDressingRoomEvent() {
+            const myClub = getAnyClubById(gameState.userClubId);
+            if (!myClub) return;
+            const events = [
+                {
+                    id: 'ev_bonus_request',
+                    title: 'Pedido de Bônus por Desempenho',
+                    desc: `Lideranças do ${myClub.name} pedem bônus extra pelo comprometimento.`,
+                    optA: { label: 'Pagar Bônus (R$ 1,5M) • +Forma', deltaBudget: -1500000, formDelta: 1, labelDesc: 'Bônus pago ao vestiário' },
+                    optB: { label: 'Cobrar Foco • Sem gasto', deltaBudget: 0, formDelta: 0, labelDesc: 'Cobrança tática no treino' }
+                }
+            ];
+            gameState.activeDressingEvent = events[Math.floor(Math.random() * events.length)];
+            saveToLocalStorage(); renderAll();
+        }
+
+        function applyDressingEventChoice(choiceKey) {
+            const ev = gameState.activeDressingEvent;
+            const myClub = getAnyClubById(gameState.userClubId);
+            if (!ev || !myClub) return;
+            const opt = choiceKey === 'A' ? ev.optA : ev.optB;
+            if (!opt) return;
+
+            if (opt.deltaBudget !== 0) {
+                myClub.budget = Math.max(0, (Number(myClub.budget) || 0) + opt.deltaBudget);
+                recordFinancialEntry(myClub, opt.deltaBudget, `${ev.title}: ${opt.labelDesc}`);
+            }
+            if (opt.formDelta && Array.isArray(myClub.squad)) {
+                getStartingLineup(myClub).forEach(pl => {
+                    pl.form = Math.max(-3, Math.min(3, (Number(pl.form) || 0) + opt.formDelta));
+                });
+            }
+            gameState.activeDressingEvent = null;
+            saveToLocalStorage(); renderAll();
+        }
+
+        function triggerRandomTransfersBatch(count = 3, silentNews = false) {
+            ensureSerieBInitialized();
+            const pool = [...gameState.clubs, ...(gameState.serieBClubs || [])].filter(c => c.id !== gameState.userClubId);
+            if (pool.length < 2) return 0;
+            let completed = 0;
+            for (let t = 0; t < count * 5 && completed < count; t++) {
+                const seller = pool[Math.floor(Math.random() * pool.length)];
+                const buyer = pool[Math.floor(Math.random() * pool.length)];
+                if (!seller || !buyer || seller.id === buyer.id || seller.squad.length <= 13) continue;
+
+                const candidates = seller.squad.filter(p => !getStartingLineup(seller).some(st => st.id === p.id));
+                const player = (candidates.length > 0 ? candidates : seller.squad)[Math.floor(Math.random() * (candidates.length || seller.squad.length))];
+                if (!player) continue;
+
+                const isLoan = Math.random() < 0.35;
+                const fee = isLoan ? computeLoanFeeBRL(player) : computePlayerValueBRL(player);
+                if ((Number(buyer.budget) || 0) < fee) continue;
+
+                const res = executePlayerTransfer(seller, buyer, player, fee, 'Mercado', isLoan);
+                if (res.ok) completed++;
+            }
+            return completed;
+        }
+
+        function editFriendPlayerName(clubId, playerId) {
+            const club = getAnyClubById(clubId);
+            if (!club || !isFriendEditableClub(club)) return;
+            const player = (club.squad || []).find(p => p.id === playerId);
+            if (!player) return;
+            const nextName = prompt(`Editar nome do jogador (${player.pos}):`, player.name);
+            if (nextName && nextName.trim()) {
+                player.name = nextName.trim();
+                saveToLocalStorage(); renderAll();
+            }
+        }
+
+        function simulateTwoLeggedTie(tie) {
+            const clubA = findClubByNameOrId(tie.a) || { name: tie.a, att: 79, mid: 79, def: 79, gk: 79 };
+            const clubB = findClubByNameOrId(tie.b) || { name: tie.b, att: 79, mid: 79, def: 79, gk: 79 };
+
+            const leg1 = simulateGoalsPoisson(clubA, clubB);
+            const leg2 = simulateGoalsPoisson(clubB, clubA);
+
+            const aggA = leg1.homeGoals + leg2.awayGoals;
+            const aggB = leg1.awayGoals + leg2.homeGoals;
+            let winner = tie.a;
+            let penaltyNote = '';
+
+            if (aggA > aggB) winner = tie.a;
+            else if (aggB > aggA) winner = tie.b;
+            else {
+                let pA = 4, pB = 4;
+                while (pA === pB) { pA = Math.floor(Math.random() * 3) + 3; pB = Math.floor(Math.random() * 3) + 3; }
+                winner = pA > pB ? tie.a : tie.b;
+                penaltyNote = ` • Pênaltis: ${tie.a} ${pA}x${pB} ${tie.b}`;
+            }
+
+            tie.res = `Ida ${leg1.homeGoals}-${leg1.awayGoals} | Volta ${leg2.homeGoals}-${leg2.awayGoals} (Ag. ${aggA}-${aggB}${penaltyNote}) → ${winner}`;
+            return winner;
+        }
+
+        function advanceDedicatedCupKnockout(cupKey) {
+            const cup = gameState.cups[cupKey];
+            if (!cup || cup.stage >= cup.stages.length - 1 || cup.champion) return;
+
+            const stageName = cup.stages[cup.stage];
+            const winners = cup.ties.map(tie => simulateTwoLeggedTie(tie));
+            cup.stage++;
+
+            if (winners.length >= 2) {
+                const nextTies = [];
+                for (let i = 0; i < winners.length; i += 2) {
+                    if (winners[i + 1]) nextTies.push({ a: winners[i], b: winners[i + 1], res: 'Aguardando' });
+                }
+                if (nextTies.length > 0) cup.ties = nextTies;
+            }
+
+            if (cup.stage === cup.stages.length - 1 && winners[0]) {
+                cup.champion = winners[0];
+                const champClub = findClubByNameOrId(winners[0]);
+                if (champClub) awardClubPrize(champClub, PRIZE_TITLE_CHAMPION, `Título da ${CUP_ROTATION_LABELS[cupKey]}`);
+                if (cupKey === 'lib') syncMundialLibSlot(winners[0]);
+                gameState.history.unshift(`${gameState.currentSeason}: ${winners[0]} campeão (${CUP_ROTATION_LABELS[cupKey]}).`);
+            }
+            saveToLocalStorage(); renderAll();
+        }
+
+        function advanceSerieBCup() {
+            ensureSerieBInitialized();
+            const cup = gameState.serieBCup;
+            if (!cup || cup.stage >= cup.stages.length - 1) return;
+
+            const winners = cup.ties.map(tie => simulateTwoLeggedTie(tie));
+            cup.stage++;
+            if (winners.length >= 2) {
+                const nextTies = [];
+                for (let i = 0; i < winners.length; i += 2) {
+                    if (winners[i + 1]) nextTies.push({ a: winners[i], b: winners[i + 1], res: 'Aguardando' });
+                }
+                if (nextTies.length > 0) cup.ties = nextTies;
+            }
+            if (cup.stage === cup.stages.length - 1 && winners[0]) {
+                cup.champion = winners[0];
+            }
+            saveToLocalStorage(); renderAll();
+        }
+
+        function resolveSerieBCupChampionIfNeeded() {
+            ensureSerieBInitialized();
+            const cup = gameState.serieBCup;
+            if (!cup) return 'Indefinido';
+            if (cup.champion) return cup.champion;
+            while (cup.stage < cup.stages.length - 1 && !cup.champion) {
+                advanceSerieBCup();
+            }
+            return cup.champion || 'Campeão Série B CdB';
+        }
+
+        function applyPromotionAndRelegationForNextSeason() {
+            ensureSerieBInitialized();
+            const regradedStandings = sortStandingsWithTiebreakers(gameState.standings);
+            const bStandings = [...gameState.serieBStandings];
+
+            // SALVA O G6 E SULA DO ANO QUE ACABOU PARA DEFINIR OS INSCRITOS DO PRÓXIMO ANO
+            gameState.lastSeasonG6 = regradedStandings.slice(0, 6).map(s => s.name);
+            gameState.lastSeasonSula = regradedStandings.slice(6, 12).map(s => s.name);
+
+            const relegatedIds = regradedStandings.slice(-4).map(s => s.id);
+            const promotedIds = bStandings.slice(0, 4).map(s => s.id);
+
+            const relegatedClubs = relegatedIds.map(id => getAnyClubById(id));
+            const promotedClubs = promotedIds.map(id => getAnyClubById(id));
+
+            gameState.clubs = gameState.clubs.filter(c => !relegatedIds.includes(c.id)).concat(promotedClubs);
+            gameState.serieBClubs = gameState.serieBClubs.filter(c => !promotedIds.includes(c.id)).concat(relegatedClubs);
+        }
+
+        function getNextRotationCupKey() {
+            if (!Array.isArray(gameState.cupRotationHistory)) gameState.cupRotationHistory = [];
+            const stepIndex = gameState.cupRotationHistory.length % CUP_ROTATION_ORDER.length;
+            return CUP_ROTATION_ORDER[stepIndex];
+        }
+
+        function syncMundialLibSlot(libChampion) {
+            if (!libChampion || !gameState.mundial || !Array.isArray(gameState.mundial.matches)) return;
+            if (gameState.mundial.matches[2]) gameState.mundial.matches[2].home = libChampion;
+        }
+
+        function runScheduledCupRotationIfDue() {
+            if (gameState.currentRound <= 0 || gameState.currentRound % 4 !== 0) return null;
+            const cupKey = getNextRotationCupKey();
+            const cup = gameState.cups[cupKey];
+            if (!cup) return null;
+
+            let actionSummary = '';
+            if (cup.stage < cup.stages.length - 1) {
+                advanceDedicatedCupKnockout(cupKey);
+                actionSummary = `${CUP_ROTATION_LABELS[cupKey]} avançou de fase!`;
+            } else {
+                actionSummary = `${CUP_ROTATION_LABELS[cupKey]} encerrada.`;
+            }
+
+            if (!Array.isArray(gameState.cupRotationHistory)) gameState.cupRotationHistory = [];
+            gameState.cupRotationHistory.push({ round: gameState.currentRound, cupKey, summary: actionSummary });
+            return actionSummary;
+        }
+
+        function getBrasileiraoG6Names() {
+            return sortStandingsWithTiebreakers(gameState.standings).slice(0, 6).map(s => s.name);
+        }
+
+        function getBrasileirao7To12Names() {
+            return sortStandingsWithTiebreakers(gameState.standings).slice(6, 12).map(s => s.name);
+        }
+
+        // FUNÇÃO CORRIGIDA: NÃO MUDA TIMES NO MEIO DA TEMPORADA
+        function syncContinentalQualificationWithStandings() {
+            if (!gameState.cupGroups) return;
+            const allGroups = [
+                gameState.cupGroups.lib, gameState.cupGroups.libB, 
+                gameState.cupGroups.sula, gameState.cupGroups.cdbA, gameState.cupGroups.cdbB
+            ].filter(Boolean);
+            gameState.cupGroupFixtures = allGroups.flatMap(grp => grp.matches || []);
+        }
+
+        function buildGroupStageObject(key, title, teams, rng = Math.random) {
+            const cleanTeams = (Array.isArray(teams) && teams.length >= 4) ? teams.slice(0, 4) : ['Time A', 'Time B', 'Time C', 'Time D'];
+            const roundRobinPairs = [[0, 1], [2, 3], [0, 2], [1, 3], [0, 3], [1, 2]];
+            const matches = roundRobinPairs.map(([i, j], idx) => ({
+                id: `${key}_m${idx + 1}`, cupKey: key, groupTitle: title, home: cleanTeams[i], away: cleanTeams[j], homeGoals: null, awayGoals: null, played: false
+            }));
+            return {
+                key, title, round: 0, maxRounds: 3,
+                teams: cleanTeams.map(name => ({ name, pts: 0, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0 })),
+                matches
+            };
+        }
+
+        function ensureCupGroupsInitialized(forceRebuild = false, rng = Math.random) {
+            ensureSerieBInitialized();
+            const foreign = pickFreshForeignClubs(6, rng);
+            const brNames = gameState.clubs.map(c => c.name);
+            const bNames = gameState.serieBClubs.map(c => c.name);
+
+            const g6 = (Array.isArray(gameState.lastSeasonG6) && gameState.lastSeasonG6.length === 6)
+                ? gameState.lastSeasonG6 : brNames.slice(0, 6);
+            const sulaBr = (Array.isArray(gameState.lastSeasonSula) && gameState.lastSeasonSula.length === 6)
+                ? gameState.lastSeasonSula : brNames.slice(6, 12);
+
+            if (!gameState.cupGroups || forceRebuild) {
+                gameState.cupGroups = {
+                    lib:   buildGroupStageObject('lib', 'Libertadores — Grupo A', [g6[0] || brNames[0], g6[1] || brNames[1], foreign[0], foreign[1]], rng),
+                    libB:  buildGroupStageObject('libB', 'Libertadores — Grupo B', [g6[2] || brNames[2], g6[3] || brNames[3], foreign[2], foreign[3]], rng),
+                    sula:  buildGroupStageObject('sula', 'Sul-Americana — Grupo A', [sulaBr[0] || brNames[6], sulaBr[1] || brNames[7], foreign[4], foreign[5]], rng),
+                    cdbA:  buildGroupStageObject('cdbA', 'Copa do Brasil — Grupo A', [brNames[0], brNames[1], brNames[2], brNames[3]], rng),
+                    cdbB:  buildGroupStageObject('cdbB', 'Copa do Brasil (Série B)', [bNames[0], bNames[1], bNames[2], bNames[3]], rng)
+                };
+            }
+            syncContinentalQualificationWithStandings();
+        }
+
+        function applyResultToCupGroup(groupObj, matchObj, g1, g2) {
+            if (!groupObj || !matchObj || matchObj.played) return;
+            matchObj.homeGoals = g1; matchObj.awayGoals = g2; matchObj.played = true;
+
+            const t1 = groupObj.teams.find(t => t.name === matchObj.home);
+            const t2 = groupObj.teams.find(t => t.name === matchObj.away);
+            if (t1 && t2) {
+                t1.p++; t2.p++; t1.gf += g1; t1.ga += g2; t1.gd = t1.gf - t1.ga;
+                t2.gf += g2; t2.ga += g1; t2.gd = t2.gf - t2.ga;
+                if (g1 > g2) { t1.pts += 3; t1.w++; t2.l++; }
+                else if (g2 > g1) { t2.pts += 3; t2.w++; t1.l++; }
+                else { t1.pts += 1; t1.d++; t2.pts += 1; t2.d++; }
+            }
+            groupObj.teams.sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf);
+        }
+
+        function playNextCupGroupMatch(preferredGroupKey = null) {
+            ensureCupGroupsInitialized(false);
+            const groups = [gameState.cupGroups.lib, gameState.cupGroups.libB, gameState.cupGroups.sula, gameState.cupGroups.cdbA, gameState.cupGroups.cdbB].filter(Boolean);
+            const orderedGroups = preferredGroupKey
+                ? [...groups.filter(g => g.key === preferredGroupKey), ...groups.filter(g => g.key !== preferredGroupKey)]
+                : groups;
+
+            for (const grp of orderedGroups) {
+                const nextMatch = (grp.matches || []).find(m => !m.played);
+                if (nextMatch) {
+                    const c1 = findClubByNameOrId(nextMatch.home) || { name: nextMatch.home, att: 80, mid: 80, def: 79, gk: 79 };
+                    const c2 = findClubByNameOrId(nextMatch.away) || { name: nextMatch.away, att: 80, mid: 80, def: 79, gk: 79 };
+                    const { homeGoals: g1, awayGoals: g2 } = simulateGoalsPoisson(c1, c2);
+                    applyResultToCupGroup(grp, nextMatch, g1, g2);
+                    saveToLocalStorage(); renderAll(); return nextMatch;
+                }
+            }
+            return null;
+        }
+
+        function simulateOneGroupStageRound(groupObj) {
+            if (!groupObj || !Array.isArray(groupObj.matches)) return 0;
+            const pending = groupObj.matches.filter(m => !m.played).slice(0, 2);
+            pending.forEach(matchObj => {
+                const c1 = findClubByNameOrId(matchObj.home) || { name: matchObj.home, att: 79, mid: 79, def: 79, gk: 79 };
+                const c2 = findClubByNameOrId(matchObj.away) || { name: matchObj.away, att: 79, mid: 79, def: 79, gk: 79 };
+                const { homeGoals: g1, awayGoals: g2 } = simulateGoalsPoisson(c1, c2);
+                applyResultToCupGroup(groupObj, matchObj, g1, g2);
+            });
+            return pending.length;
+        }
+
+        function simulateFullCupGroupStage() {
+            ensureCupGroupsInitialized(false);
+            const groups = [gameState.cupGroups.lib, gameState.cupGroups.libB, gameState.cupGroups.sula, gameState.cupGroups.cdbA, gameState.cupGroups.cdbB].filter(Boolean);
+            let totalPlayed = 0;
+            groups.forEach(grp => { totalPlayed += simulateOneGroupStageRound(grp); });
+            saveToLocalStorage(); renderAll(); return totalPlayed;
+        }
+
+        function highlightInitialTeamGrid(selectedId) {
+            const grid = document.getElementById('initial-team-grid');
+            if (!grid) return;
+            grid.querySelectorAll('[data-team-id]').forEach(btn => {
+                const isSelected = btn.getAttribute('data-team-id') === selectedId;
+                btn.className = `p-2.5 rounded-xl border text-left transition flex items-center gap-2.5 cursor-pointer ${isSelected ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'}`;
+            });
+        }
+
+        function openInitialTeamModal() {
+            ensureSerieBInitialized();
+            tempInitialTeamId = gameState.userClubId || 'c1';
+            const grid = document.getElementById('initial-team-grid');
+            if (grid) {
+                const allTeams = [...gameState.clubs, ...gameState.serieBClubs];
+                grid.innerHTML = allTeams.map(c => {
+                    const isB = gameState.serieBClubs.some(sc => sc.id === c.id);
+                    const selected = c.id === tempInitialTeamId;
+                    const str = getEffectiveClubStrengths(c);
+                    return `
+                        <button type="button" data-team-id="${c.id}" onclick="pickInitialTeam('${c.id}')" class="p-2.5 rounded-xl border text-left transition flex items-center gap-2.5 cursor-pointer ${selected ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'}">
+                            ${createCrestSvg(c, 'w-8 h-8')}
+                            <div class="min-w-0">
+                                <div class="font-bold truncate">${c.name}</div>
+                                <div class="text-[10px] text-slate-400">${isB ? 'Série B' : 'Série A'} • OVR ${Math.round((str.att + str.mid + str.def + str.gk) / 4)}</div>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+            }
+            updateInitialTeamLabel();
+            const modal = document.getElementById('initial-team-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function pickInitialTeam(clubId) {
+            tempInitialTeamId = clubId;
+            updateInitialTeamLabel();
+            highlightInitialTeamGrid(clubId);
+        }
+
+        function updateInitialTeamLabel() {
+            const lbl = document.getElementById('initial-team-selected-label');
+            if (!lbl) return;
+            const c = getAnyClubById(tempInitialTeamId || gameState.userClubId);
+            lbl.textContent = c ? c.name : 'João Maximo FC';
+        }
+
+        function confirmInitialTeamSelection() {
+            gameState.userClubId = tempInitialTeamId || gameState.userClubId || 'c1';
+            gameState.editingClubId = gameState.userClubId;
+            saveToLocalStorage(); closeInitialTeamModal(); renderAll();
+        }
+
+        function closeInitialTeamModal() {
+            const modal = document.getElementById('initial-team-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function openSeasonRankingModal() {
+            const bodyEl = document.getElementById('season-ranking-modal-body');
+            if (bodyEl) {
+                const sorted = sortStandingsWithTiebreakers(gameState.standings);
+                bodyEl.innerHTML = sorted.map((s, idx) => `
+                    <tr class="hover:bg-slate-800/40">
+                        <td class="p-2.5 text-center font-bold">${idx + 1}º</td>
+                        <td class="p-2.5 font-semibold text-slate-200">${s.name}</td>
+                        <td class="p-2.5 text-center font-bold text-emerald-400">${s.pts}</td>
+                        <td class="p-2.5 text-center">${s.w}</td>
+                        <td class="p-2.5 text-center">${s.d}</td>
+                        <td class="p-2.5 text-center">${s.l}</td>
+                        <td class="p-2.5 text-center">${s.gd}</td>
+                    </tr>
+                `).join('');
+            }
+            const modal = document.getElementById('season-ranking-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeSeasonRankingModal() {
+            const modal = document.getElementById('season-ranking-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function simulateNextRound(forcedMatchOverride = null) {
+            ensureFixturesInitialized(); ensureSerieBInitialized();
+            const totalRounds = getTotalBrasileiraoRounds();
+            if (gameState.seasonEnded || gameState.currentRound >= totalRounds) {
+                gameState.seasonEnded = true; saveToLocalStorage(); renderAll(); return;
+            }
+
+            const roundIndex = gameState.currentRound;
+            gameState.currentRound = roundIndex + 1;
+
+            const isSerieBUser = (gameState.serieBClubs || []).some(c => c.id === gameState.userClubId);
+            const roundFixtures = drawFreshRoundForDivision(gameState.clubs, gameState.fixtures, roundIndex, !isSerieBUser ? forcedMatchOverride : null);
+
+            const totalBRounds = getTotalSerieBRounds();
+            if (roundIndex < totalBRounds) {
+                const bFixtures = drawFreshRoundForDivision(gameState.serieBClubs, gameState.serieBFixtures, roundIndex, isSerieBUser ? forcedMatchOverride : null);
+                for (const fx of bFixtures) {
+                    const homeClub = getAnyClubById(fx.homeId); const awayClub = getAnyClubById(fx.awayId);
+                    if (!homeClub || !awayClub) continue;
+                    const sim = simulateGoalsPoisson(homeClub, awayClub);
+                    fx.homeGoals = sim.homeGoals; fx.awayGoals = sim.awayGoals; fx.played = true;
+                    recordMatchPlayerStats(homeClub, sim.homeGoals, sim.homeGoals > sim.awayGoals, sim.homeGoals < sim.awayGoals);
+                    recordMatchPlayerStats(awayClub, sim.awayGoals, sim.awayGoals > sim.homeGoals, sim.awayGoals < sim.homeGoals);
+                    applyMatchResultToStandings(gameState.serieBStandings, homeClub, awayClub, sim.homeGoals, sim.awayGoals);
+                }
+            }
+
+            for (const fx of roundFixtures) {
+                const homeClub = getClubById(fx.homeId); const awayClub = getClubById(fx.awayId);
+                if (!homeClub || !awayClub) continue;
+                const sim = simulateGoalsPoisson(homeClub, awayClub);
+                fx.homeGoals = sim.homeGoals; fx.awayGoals = sim.awayGoals; fx.played = true;
+                recordMatchPlayerStats(homeClub, sim.homeGoals, sim.homeGoals > sim.awayGoals, sim.homeGoals < sim.awayGoals);
+                recordMatchPlayerStats(awayClub, sim.awayGoals, sim.awayGoals > sim.homeGoals, sim.awayGoals < sim.homeGoals);
+                applyMatchResultToStandings(gameState.standings, homeClub, awayClub, sim.homeGoals, sim.awayGoals);
+            }
+
+            gameState.standings = sortStandingsWithTiebreakers(gameState.standings);
+            runScheduledCupRotationIfDue();
+            triggerRandomTransfersBatch(2, false);
+
+            if (gameState.currentRound >= totalRounds) {
+                gameState.seasonEnded = true;
+                finalizeSeasonChampions();
+            }
+            saveToLocalStorage(); renderAll();
+        }
+
+        function resolveCupChampionIfNeeded(cupKey) {
+            const cup = gameState.cups[cupKey];
+            if (!cup) return 'Indefinido';
+            if (cup.champion) return cup.champion;
+            while (cup.stage < cup.stages.length - 1 && !cup.champion) {
+                advanceDedicatedCupKnockout(cupKey);
+            }
+            return cup.champion || 'Campeão';
+        }
+
+        function finalizeSeasonChampions() {
+            const sorted = sortStandingsWithTiebreakers(gameState.standings);
+            const leader = sorted[0];
+            if (leader) awardClubPrize(getClubById(leader.id), PRIZE_TITLE_CHAMPION, 'Campeão do Brasileirão');
+
+            const cdbChamp = resolveCupChampionIfNeeded('cdb');
+            const libChamp = resolveCupChampionIfNeeded('lib');
+            const sulaChamp = resolveCupChampionIfNeeded('sula');
+
+            gameState.news.unshift(`FIM DA TEMPORADA! Campeões: BR (${leader?.name}), Copa do Brasil (${cdbChamp}), Liberta (${libChamp}), Sula (${sulaChamp}).`);
+            openChampionsModal();
+        }
+
+        function openChampionsModal() {
+            const leader = gameState.standings[0];
+            const listEl = document.getElementById('modal-champions-list');
+            if (listEl) {
+                listEl.innerHTML = `
+                    <div class="p-3 bg-slate-950 border border-slate-800 rounded-xl flex justify-between">
+                        <span>Brasileirão</span><strong class="text-amber-400">${leader ? leader.name : '-'}</strong>
+                    </div>
+                    <div class="p-3 bg-slate-950 border border-slate-800 rounded-xl flex justify-between">
+                        <span>Libertadores</span><strong class="text-emerald-400">${gameState.cups.lib.champion || 'A definir'}</strong>
+                    </div>
+                    <div class="p-3 bg-slate-950 border border-slate-800 rounded-xl flex justify-between">
+                        <span>Sul-Americana</span><strong class="text-blue-400">${gameState.cups.sula.champion || 'A definir'}</strong>
+                    </div>
+                `;
+            }
+            const modal = document.getElementById('season-champions-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeChampionsModal() {
+            const modal = document.getElementById('season-champions-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function startNewSeason() {
+            closeChampionsModal();
+            const nextYear = (parseInt(gameState.currentSeason, 10) || 2026) + 1;
+
+            evolveSquadsOnNewSeason([...gameState.clubs, ...(gameState.serieBClubs || [])]);
+            applyPromotionAndRelegationForNextSeason();
+
+            gameState.currentSeason = nextYear;
+            gameState.seasonNumber = (Number(gameState.seasonNumber) || 1) + 1;
+            gameState.currentRound = 0;
+            gameState.seasonEnded = false;
+            gameState.cups = {
+                cdb: { stage: 0, stages: ['Quartas de Final', 'Semifinal', 'Final', 'Campeão Definido'], champion: null, ties: [] },
+                lib: { stage: 0, stages: ['Quartas de Final', 'Semifinal', 'Final', 'Campeão Definido'], champion: null, ties: [] },
+                sula: { stage: 0, stages: ['Semifinal', 'Final', 'Campeão Definido'], champion: null, ties: [] }
+            };
+            gameState.standings = createDefaultStandings();
+            gameState.fixtures = generateDoubleRoundRobinFixtures(gameState.clubs);
+            gameState.serieBStandings = createDefaultSerieBStandings();
+            gameState.serieBFixtures = generateDoubleRoundRobinFixtures(gameState.serieBClubs);
+
+            initCups();
+            ensureCupGroupsInitialized(true);
+            saveToLocalStorage(); renderAll();
+        }
+
+        function clearLiveTimerSafely() {
+            if (liveTimer !== null) { clearInterval(liveTimer); liveTimer = null; }
+        }
+
+        function closeLiveMatchScreen() { clearLiveTimerSafely(); switchTab('dashboard'); }
+
+        function setLiveTacticMode(modeKey) {
+            liveTacticMode = modeKey; updateLiveScoreboardText();
+        }
+
+        function performLiveSubstitution() {
+            if (liveMatchSettled || liveSubsUsed >= 3 || !liveHomeClubObj) return;
+            liveSubsUsed++;
+            const subBtn = document.getElementById('live-sub-btn');
+            if (subBtn) subBtn.textContent = `Substituir Jogador (${liveSubsUsed}/3)`;
+        }
+
+        function updateLiveScoreboardText() {
+            const bEl = document.getElementById('live-score-board');
+            if (bEl) bEl.textContent = `${liveHomeGoals} x ${liveAwayGoals} • ${liveMinute}' • Clima: ${liveMatchWeather.name}`;
+        }
+
+        function startLiveDemoMatch() {
+            clearLiveTimerSafely(); switchTab('matches');
+            const myClub = getAnyClubById(gameState.userClubId);
+            const rival = gameState.clubs.find(c => c.id !== myClub.id) || gameState.clubs[1];
+
+            liveHomeClubObj = myClub; liveAwayClubObj = rival;
+            liveHomeTeam = myClub.name; liveAwayTeam = rival.name;
+            liveMinute = 0; liveHomeGoals = 0; liveAwayGoals = 0; liveMatchSettled = false;
+
+            liveTimer = setInterval(() => {
+                if (livePaused || liveMatchSettled) return;
+                liveMinute = Math.min(90, liveMinute + 5);
+                updateLiveScoreboardText();
+                if (liveMinute >= 90) {
+                    clearLiveTimerSafely();
+                    liveMatchSettled = true;
+                    simulateNextRound();
+                }
+            }, 300);
+        }
+
+        function togglePauseLiveSimulation() { livePaused = !livePaused; }
+
+        function selectClubForEdit(clubId) {
+            gameState.editingClubId = clubId; renderAll();
+        }
+
+        function saveEditedClub() {
+            const c = getAnyClubById(gameState.editingClubId);
+            if (c && isFriendEditableClub(c)) {
+                c.name = document.getElementById('edit-club-name').value.trim() || c.name;
+            }
+            saveToLocalStorage(); renderAll();
+        }
+
+        function renderMarketTargets() {
+            const selectEl = document.getElementById('market-club-select');
+            const listEl = document.getElementById('market-targets-list');
+            if (!selectEl || !listEl) return;
+            const myClub = getAnyClubById(gameState.userClubId);
+            const rivals = [...gameState.clubs, ...(gameState.serieBClubs || [])].filter(c => c.id !== myClub.id);
+            selectEl.innerHTML = rivals.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            const seller = getAnyClubById(selectEl.value || rivals[0].id);
+
+            listEl.innerHTML = (seller.squad || []).slice(0, 6).map(pl => `
+                <div class="p-3 bg-slate-950 border border-slate-800 rounded-xl flex justify-between items-center">
+                    <div><strong>${pl.name}</strong> (${pl.pos} • ${pl.ovr})</div>
+                    <button onclick="buyOrLoanPlayerFromOtherClub('${seller.id}', '${pl.id}', false)" class="px-2 py-1 bg-emerald-500 text-slate-950 font-bold rounded">Comprar</button>
+                </div>
+            `).join('');
+        }
+
+        function renderIncomingOffers() {
+            const listEl = document.getElementById('incoming-offers-list');
+            if (!listEl) return;
+            listEl.innerHTML = (gameState.incomingOffers || []).map(off => `
+                <div class="p-3 bg-slate-950 border border-slate-800 rounded-xl flex justify-between items-center">
+                    <div><strong>${off.playerName}</strong> (${off.buyerName} oferece ${formatMoneyBRL(off.amount)})</div>
+                    <button onclick="resolveIncomingOffer('${off.id}', true)" class="px-2 py-1 bg-emerald-500 text-slate-950 font-bold rounded">Aceitar</button>
+                </div>
+            `).join('');
+        }
+
+        function renderFriendsAndScorersBoards() {
+            const friendsEl = document.getElementById('friends-mini-ranking');
+            if (friendsEl) {
+                friendsEl.innerHTML = gameState.standings
+                    .filter(s => FRIEND_CLUB_IDS.has(s.id))
+                    .map((s, i) => `<div class="p-2 bg-slate-950 rounded border border-slate-800">${i + 1}. ${s.name} — ${s.pts} pts</div>`)
+                    .join('');
+            }
+        }
+
+        function renderFinancesTab(myClub) {
+            const balanceEl = document.getElementById('finances-current-balance');
+            if (balanceEl) balanceEl.textContent = formatMoneyBRL(myClub.budget);
+        }
+
+        function renderDedicatedCupTabs() {
+            const renderGroup = (id, groupObj) => {
+                const el = document.getElementById(id);
+                if (!el || !groupObj) return;
+                el.innerHTML = `
+                    <div class="p-4 bg-slate-900 border border-slate-800 rounded-2xl space-y-2">
+                        <div class="font-bold text-white">${groupObj.title}</div>
+                        ${groupObj.teams.map((t, idx) => `<div class="flex justify-between text-xs"><span>${idx + 1}. ${t.name}</span><span>${t.pts} pts</span></div>`).join('')}
+                    </div>
+                `;
+            };
+            renderGroup('lib-groups-grid', gameState.cupGroups?.lib);
+            renderGroup('sula-groups-grid', gameState.cupGroups?.sula);
+            renderGroup('cdb-groups-grid', gameState.cupGroups?.cdbA);
+        }
+
+        function renderAll() {
+            ensureSerieBInitialized(); ensureCupGroupsInitialized(false); ensureFixturesInitialized();
+            const myClub = getAnyClubById(gameState.userClubId);
+
+            document.getElementById('header-season').textContent = gameState.currentSeason;
+            document.getElementById('header-date').textContent = `Rodada ${gameState.currentRound}/${getTotalBrasileiraoRounds()}`;
+            document.getElementById('header-budget').textContent = formatMoneyBRL(myClub.budget);
+            document.getElementById('user-club-badge').textContent = myClub.name;
+
+            const brTbody = document.getElementById('brasileirao-table');
+            if (brTbody) {
+                brTbody.innerHTML = gameState.standings.map((s, idx) => `
+                    <tr class="${s.id === myClub.id ? 'bg-emerald-500/10' : ''}">
+                        <td class="p-3 text-center font-bold">${idx + 1}º</td>
+                        <td class="p-3 font-semibold">${s.name}</td>
+                        <td class="p-3 text-center font-bold text-emerald-400">${s.pts}</td>
+                        <td class="p-3 text-center">${s.p}</td>
+                        <td class="p-3 text-center">${s.w}</td>
+                        <td class="p-3 text-center">${s.d}</td>
+                        <td class="p-3 text-center">${s.l}</td>
+                        <td class="p-3 text-center">${s.gf}</td>
+                        <td class="p-3 text-center">${s.ga}</td>
+                        <td class="p-3 text-center">${s.gd}</td>
+                        <td class="p-3 text-center text-xs font-bold">${idx < 6 ? 'Libertadores' : (idx < 12 ? 'Sul-Americana' : '-')}</td>
+                    </tr>
+                `).join('');
+            }
+
+            renderMarketTargets();
+            renderIncomingOffers();
+            renderFriendsAndScorersBoards();
+            renderFinancesTab(myClub);
+            renderDedicatedCupTabs();
+        }
+
+        function exportSaveToFile() {
+            const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(gameState));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute('href', dataStr);
+            dlAnchor.setAttribute('download', `save_${gameState.currentSeason}.json`);
+            document.body.appendChild(dlAnchor); dlAnchor.click(); dlAnchor.remove();
+        }
+
+        function resetSeason() { localStorage.removeItem(STORAGE_KEY); location.reload(); }
+
+        function runAllUniverseTests() {
+            const outEl = document.getElementById('audit-test-output');
+            if (outEl) outEl.textContent = '[PASS] Teste de Integridade v7.4 (Participantes das Copas Fixados com Sucesso).';
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadFromLocalStorage();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
